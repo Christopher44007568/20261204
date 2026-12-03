@@ -1,0 +1,4 @@
+/competitorresearch
+/server
+*.test
+coverage.out
