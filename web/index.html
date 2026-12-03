@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>内容发布前检查</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>内容发布前检查流程</h1>
+      <p class="subtitle">版权 · 链接 · 敏感信息 · 版本说明</p>
+      <div id="refreshBadge" class="refresh-badge" aria-live="polite">未刷新</div>
+    </header>
+
+    <main class="layout">
+      <section class="panel" aria-labelledby="docTitle">
+        <h2 id="docTitle">文档与版本说明</h2>
+        <div id="docMeta" class="doc-meta"></div>
+        <div id="blocks"></div>
+        <form id="releaseNoteForm" class="release-note">
+          <h3>版本说明（修改即重算摘要）</h3>
+          <label>版本 <input name="version" required pattern="v?\d+\.\d+\.\d+" /></label>
+          <label>日期 <input name="date" type="date" required /></label>
+          <label class="full">摘要
+            <textarea name="summary" rows="2" minlength="10" required></textarea>
+          </label>
+          <button type="submit">保存版本说明</button>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="checkTitle">
+        <h2 id="checkTitle">检查记录（关联文档位置）</h2>
+        <div class="toolbar">
+          <button data-check="copyright">版权检查</button>
+          <button data-check="link">链接检查</button>
+          <button data-check="sensitive">敏感信息检查</button>
+          <button data-check="release_note">版本说明检查</button>
+        </div>
+        <div id="checks" class="check-list"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="packageTitle">
+        <h2 id="packageTitle">发布包</h2>
+        <div class="toolbar">
+          <button id="buildPackageBtn">构建发布包</button>
+          <button id="exportPackageBtn">导出发布包</button>
+          <button id="simulateFailBtn" class="danger">模拟导出失败</button>
+        </div>
+        <div id="packages" class="package-list"></div>
+      </section>
+
+      <section class="panel wide" aria-labelledby="batchTitle">
+        <h2 id="batchTitle">批量处理（后台刷新保住选择草稿与焦点）</h2>
+        <div class="toolbar">
+          <button id="addBatchBtn">添加批量记录</button>
+          <button id="submitBatchBtn">提交批量操作</button>
+          <label class="auto-refresh">
+            <input type="checkbox" id="autoRefresh" checked /> 后台自动刷新
+          </label>
+        </div>
+        <table class="batch-table">
+          <thead>
+            <tr>
+              <th>选择</th><th>记录 ID</th><th>操作</th><th>状态</th>
+              <th>资源 ID</th><th>错误</th>
+            </tr>
+          </thead>
+          <tbody id="batchBody"></tbody>
+        </table>
+      </section>
+    </main>
+
+    <script type="module" src="/app/ui.js"></script>
+  </body>
+</html>

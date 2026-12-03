@@ -1,0 +1,4 @@
+/data/
+/pubcheck
+*.test.out
+node_modules/
