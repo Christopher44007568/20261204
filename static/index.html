@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>可嵌入代码演示查看器</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>可嵌入代码演示查看器</h1>
+  <div class="actions">
+    <button id="runBtn" type="button">▶ 运行</button>
+    <button id="stopBtn" type="button" disabled>■ 停止</button>
+    <span id="runStatus" class="status">空闲</span>
+  </div>
+</header>
+
+<main>
+  <section class="editors" aria-label="代码编辑器">
+    <label>HTML<textarea id="edHtml" spellcheck="false"></textarea></label>
+    <label>CSS<textarea id="edCss" spellcheck="false"></textarea></label>
+    <label>JS<textarea id="edJs" spellcheck="false"></textarea></label>
+  </section>
+
+  <section class="preview" aria-label="隔离预览">
+    <div id="previewHost" class="preview-host"></div>
+    <div class="console-panel">
+      <div class="console-head">
+        <span>控制台（经受限消息桥回传）</span>
+        <button id="clearConsole" type="button">清空</button>
+      </div>
+      <ul id="consoleLog"></ul>
+    </div>
+  </section>
+
+  <section class="simulator" aria-label="接口模拟器">
+    <h2>Go 接口模拟器</h2>
+    <div class="actions">
+      <input id="ownerInput" type="text" placeholder="所属对象 owner" value="demo-user">
+      <button id="startTask" type="button">启动模拟任务</button>
+      <button id="cancelTask" type="button" disabled>取消任务</button>
+    </div>
+    <ul id="taskEvents"></ul>
+    <h2>暂存内容（记录所属对象）</h2>
+    <ul id="stagedList"></ul>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

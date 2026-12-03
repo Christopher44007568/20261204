@@ -1,0 +1,110 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font: 14px/1.5 system-ui, sans-serif;
+  background: #1e1f24;
+  color: #e6e6e6;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 16px;
+  background: #2a2b31;
+  border-bottom: 1px solid #3a3b42;
+}
+header h1 { font-size: 16px; margin: 0; flex: 1; }
+.actions { display: flex; gap: 8px; align-items: center; }
+button {
+  background: #3d6fb4;
+  color: #fff;
+  border: 0;
+  border-radius: 4px;
+  padding: 6px 14px;
+  cursor: pointer;
+}
+button:disabled { background: #555; cursor: not-allowed; }
+.status { color: #9acd7a; font-size: 13px; }
+main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr 320px;
+  gap: 8px;
+  padding: 8px;
+  min-height: 0;
+}
+.editors { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.editors label { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 4px; color: #9aa0ab; }
+.editors textarea {
+  flex: 1;
+  resize: none;
+  background: #16171b;
+  color: #d7e0ea;
+  border: 1px solid #3a3b42;
+  border-radius: 4px;
+  font: 13px/1.4 ui-monospace, monospace;
+  padding: 8px;
+  min-height: 0;
+}
+.preview { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.preview-host {
+  flex: 1;
+  background: #fff;
+  border-radius: 4px;
+  overflow: hidden;
+  min-height: 0;
+}
+.preview-host iframe { width: 100%; height: 100%; border: 0; display: block; }
+.console-panel {
+  height: 180px;
+  display: flex;
+  flex-direction: column;
+  background: #16171b;
+  border: 1px solid #3a3b42;
+  border-radius: 4px;
+}
+.console-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 8px;
+  color: #9aa0ab;
+  border-bottom: 1px solid #3a3b42;
+  font-size: 12px;
+}
+#consoleLog, #taskEvents, #stagedList {
+  list-style: none;
+  margin: 0;
+  padding: 6px 8px;
+  overflow-y: auto;
+  flex: 1;
+  font: 12px/1.5 ui-monospace, monospace;
+}
+#consoleLog li.warn { color: #e0c060; }
+#consoleLog li.error { color: #e06c75; }
+#consoleLog li.info { color: #7fb5e0; }
+.simulator {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #16171b;
+  border: 1px solid #3a3b42;
+  border-radius: 4px;
+  padding: 8px;
+  min-height: 0;
+  overflow: hidden;
+}
+.simulator h2 { font-size: 13px; margin: 4px 0 0; color: #9aa0ab; }
+.simulator input {
+  background: #1e1f24;
+  color: #e6e6e6;
+  border: 1px solid #3a3b42;
+  border-radius: 4px;
+  padding: 6px 8px;
+}
+#taskEvents li.cancelled { color: #e06c75; }
+#taskEvents li.done { color: #9acd7a; }
+#stagedList li { color: #b8a0e0; word-break: break-all; }
