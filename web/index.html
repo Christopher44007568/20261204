@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>出版更正申请流程</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>出版更正申请流程</h1>
+    <div class="entry-switch">
+      <label>写入入口</label>
+      <select id="entry-point">
+        <option value="entry-a">入口 A</option>
+        <option value="entry-b">入口 B</option>
+      </select>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel" id="form-panel">
+      <h2 id="form-title">新建更正申请</h2>
+      <form id="correction-form">
+        <input type="hidden" id="editing-id" />
+        <label>受影响版本
+          <select id="edition-id" required></select>
+        </label>
+        <label>受影响段落
+          <select id="paragraph-id" required></select>
+        </label>
+        <fieldset>
+          <legend>传播渠道（可多选）</legend>
+          <div id="channel-options"></div>
+        </fieldset>
+        <label>错误类型
+          <select id="error-type" required>
+            <option value="typo">文字错误</option>
+            <option value="factual">事实性错误</option>
+            <option value="attribution">署名错误</option>
+            <option value="formatting">格式错误</option>
+            <option value="omission">遗漏</option>
+          </select>
+        </label>
+        <label>更正文本
+          <textarea id="correct-text" rows="3" maxlength="2000" required></textarea>
+        </label>
+        <label>传播计划
+          <textarea id="plan" rows="2" maxlength="1000" required></textarea>
+        </label>
+        <div class="actions">
+          <button type="submit" id="submit-btn" class="primary">提交申请</button>
+          <button type="button" id="save-draft-btn">暂存</button>
+          <button type="button" id="cancel-btn">取消</button>
+        </div>
+        <p class="hint" id="form-hint"></p>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>冲突与发布</h2>
+      <div class="actions">
+        <button id="generate-btn" class="primary">生成发布包（按渠道）</button>
+        <button id="checkpoint-btn">创建检查点</button>
+      </div>
+      <h3>待处理冲突</h3>
+      <div id="conflict-list" class="list"></div>
+      <h3>发布包清单</h3>
+      <div id="release-list" class="list"></div>
+      <h3>历史检查点</h3>
+      <div id="checkpoint-list" class="list"></div>
+    </section>
+
+    <section class="panel wide">
+      <h2>更正申请记录</h2>
+      <div class="toolbar">
+        <button id="refresh-btn">刷新</button>
+        <button id="boundary-btn">运行边界数据比对</button>
+      </div>
+      <div id="correction-list" class="list"></div>
+      <h3>暂存内容（携带所属对象）</h3>
+      <div id="draft-list" class="list"></div>
+      <h3>操作日志（双入口可追溯）</h3>
+      <div id="operation-log" class="list log"></div>
+      <h3>边界比对结果</h3>
+      <div id="boundary-result" class="list"></div>
+    </section>
+  </main>
+
+  <template id="conflict-template">
+    <div class="card conflict-card">
+      <p class="conflict-meta"></p>
+      <div class="conflict-records"></div>
+      <div class="merge-box">
+        <label>保留并合并为
+          <select class="keep-select"></select>
+        </label>
+        <label>合并更正文本
+          <textarea class="merge-text" rows="2"></textarea>
+        </label>
+        <label>合并传播计划
+          <textarea class="merge-plan" rows="2"></textarea>
+        </label>
+        <button class="merge-btn primary">确认合并</button>
+      </div>
+    </div>
+  </template>
+
+  <script src="app.js"></script>
+  <script src="app-actions.js"></script>
+  <script src="app-conflicts.js"></script>
+</body>
+</html>
