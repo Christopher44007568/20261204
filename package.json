@@ -1,0 +1,10 @@
+{
+  "name": "ecr-branch-form",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "工程变更申请分支表单（Go 处理器 + 原生 JS 状态机）",
+  "scripts": {
+    "test": "node --test 'test/**/*.test.js'"
+  }
+}

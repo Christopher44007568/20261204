@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>工程变更申请 · 分支表单</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>工程变更申请分支表单</h1>
+      <p class="subtitle">按变更类型展示问题、证据要求与确认步骤；切换类型时兼容字段保留，不兼容字段进入可恢复区。</p>
+    </header>
+
+    <main class="layout">
+      <section class="panel form-panel">
+        <nav id="typeTabs" class="type-tabs" aria-label="变更类型"></nav>
+
+        <div id="switchBanner" class="switch-banner hidden"></div>
+
+        <form id="ecrForm" novalidate>
+          <fieldset>
+            <legend>共享字段（所有类型兼容，切换后保留）</legend>
+            <div id="commonFields" class="field-grid"></div>
+          </fieldset>
+
+          <fieldset>
+            <legend id="branchLegend">分支问题</legend>
+            <div id="branchFields" class="field-grid"></div>
+          </fieldset>
+
+          <fieldset>
+            <legend>证据要求</legend>
+            <div id="evidenceFields" class="field-grid"></div>
+          </fieldset>
+
+          <fieldset>
+            <legend>确认步骤</legend>
+            <ol id="stepList" class="step-list"></ol>
+          </fieldset>
+
+          <fieldset>
+            <legend>历史备注（提交失败也会保留）</legend>
+            <div id="historyNotes" class="note-list"></div>
+            <div class="note-input">
+              <input id="noteInput" type="text" placeholder="追加一条备注…" maxlength="200" />
+              <button type="button" id="addNoteBtn">添加备注</button>
+            </div>
+          </fieldset>
+
+          <div id="formMessage" class="form-message" role="status"></div>
+
+          <div class="actions">
+            <button type="submit" id="submitBtn">提交申请</button>
+            <label class="retry-toggle">
+              <input type="checkbox" id="simulateFail" />
+              模拟前两次提交失败（验证重试与幂等）
+            </label>
+          </div>
+        </form>
+      </section>
+
+      <aside class="side-column">
+        <section class="panel">
+          <h2>可恢复区</h2>
+          <p class="hint">离开类型路径的字段保存在这里，切回原类型自动还原；内容不会进入当前提交。</p>
+          <div id="recoveryArea"></div>
+        </section>
+
+        <section class="panel">
+          <h2>提交载荷预览</h2>
+          <p class="hint">仅包含当前路径字段，可据此核对恢复区未泄漏。</p>
+          <pre id="payloadPreview" class="payload"></pre>
+        </section>
+
+        <section class="panel">
+          <h2>工程变更记录</h2>
+          <p class="hint">切换变更对象后，旧记录自动转为只读，当前操作不中断。</p>
+          <div id="recordList"></div>
+        </section>
+      </aside>
+    </main>
+
+    <script type="module" src="/js/app.js"></script>
+  </body>
+</html>
