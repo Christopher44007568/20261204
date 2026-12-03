@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>审查会签意见汇总</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>审查会签意见汇总</h1>
+      <p class="sub">任一意见更新后汇总自动重算 · 撤回同意保留历史但不维持通过</p>
+    </div>
+    <div class="mode-panel">
+      <label for="modeSelect">接口链路</label>
+      <select id="modeSelect">
+        <option value="success">成功</option>
+        <option value="offline">离线（503）</option>
+        <option value="timeout">超时（挂起）</option>
+      </select>
+      <span id="modeBadge" class="badge badge-success">成功</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <section class="summary-cards" id="summaryCards"></section>
+      <section>
+        <h2>审查项</h2>
+        <ul class="item-list" id="itemList"></ul>
+      </section>
+      <section class="create-box">
+        <h2>新建审查项</h2>
+        <input id="newItemId" placeholder="编号，如 DOC-100" maxlength="32">
+        <input id="newItemTitle" placeholder="标题" maxlength="80">
+        <button id="createBtn" class="btn">创建</button>
+      </section>
+    </aside>
+
+    <section class="detail" id="detailPanel">
+      <div class="empty-hint" id="emptyHint">请选择左侧审查项查看会签详情</div>
+      <div class="detail-body" id="detailBody" hidden>
+        <div class="detail-head">
+          <div>
+            <h2 id="itemTitle"></h2>
+            <p id="itemMeta" class="sub"></p>
+          </div>
+          <div class="head-actions">
+            <span id="itemStatusBadge"></span>
+            <button id="toggleClosedBtn" class="btn btn-secondary"></button>
+          </div>
+        </div>
+        <p id="itemContent" class="item-content"></p>
+
+        <div id="conflictBox" class="conflict-box" hidden></div>
+
+        <h3>审查人意见（冲突时并列展示）</h3>
+        <div class="opinion-grid" id="opinionGrid"></div>
+
+        <h3>补充说明（仅作用于本条目）</h3>
+        <div class="supplement-form">
+          <input id="suppAuthor" placeholder="补充人">
+          <input id="suppContent" placeholder="补充内容">
+          <button id="suppBtn" class="btn">提交补充</button>
+        </div>
+        <ul class="supplement-list" id="supplementList"></ul>
+
+        <h3>历史记录（只读查看）</h3>
+        <div class="history-tabs">
+          <button class="tab active" data-tab="versions">意见版本</button>
+          <button class="tab" data-tab="events">条目事件</button>
+        </div>
+        <div id="historyVersions" class="history-pane"></div>
+        <div id="historyEvents" class="history-pane" hidden></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
