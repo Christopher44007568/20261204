@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>沙箱下载审批网关演示</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header>
+      <h1>沙箱下载审批网关</h1>
+      <p>
+        隔离内容的 Blob 下载先经宿主校验 MIME、大小、来源与摘要，再由用户
+        允许、重命名或阻止；未批准前不存在任何可点击对象地址。
+      </p>
+    </header>
+
+    <main>
+      <section class="host-panel">
+        <div class="toolbar">
+          <label>
+            审批目标
+            <select id="target-select">
+              <option value="sandbox-alpha">sandbox-alpha</option>
+              <option value="sandbox-beta">sandbox-beta</option>
+            </select>
+          </label>
+          <button type="button" id="rebuild-button">重建当前沙箱</button>
+          <button type="button" id="close-button">关闭当前沙箱</button>
+          <span id="url-counter" class="counter">活动对象 URL：0</span>
+        </div>
+        <div id="approval-container" class="approval-container"></div>
+      </section>
+
+      <section class="sandbox-area">
+        <iframe
+          id="sandbox-alpha"
+          title="sandbox-alpha"
+          sandbox="allow-scripts"
+          src="/sandbox.html?sandboxId=sandbox-alpha"
+        ></iframe>
+        <iframe
+          id="sandbox-beta"
+          title="sandbox-beta"
+          sandbox="allow-scripts"
+          src="/sandbox.html?sandboxId=sandbox-beta"
+        ></iframe>
+      </section>
+    </main>
+
+    <script type="module" src="/js/host/app.js"></script>
+  </body>
+</html>

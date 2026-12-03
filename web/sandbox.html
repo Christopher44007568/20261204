@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>隔离沙箱</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <h2>隔离沙箱 <span id="sandbox-label"></span></h2>
+    <p>所有 Blob 下载都会被 shim 拦截并转交宿主审批。</p>
+
+    <div class="sandbox-controls">
+      <button type="button" data-kind="pdf">生成 PDF Blob 下载</button>
+      <button type="button" data-kind="text">生成文本 Blob 下载</button>
+      <button type="button" data-kind="oversize">生成超大 Blob</button>
+      <button type="button" data-kind="badmime">生成违规 MIME Blob</button>
+      <button type="button" data-kind="timeout">触发上游超时</button>
+      <button type="button" data-kind="anchor">通过锚点下载</button>
+    </div>
+
+    <pre id="sandbox-log" class="sandbox-log"></pre>
+
+    <script type="module" src="/js/sandbox/sandbox-app.js"></script>
+  </body>
+</html>

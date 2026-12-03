@@ -1,0 +1,154 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #1f2933;
+  background: #f5f7fa;
+}
+
+header {
+  padding: 1.25rem 2rem;
+  background: #102a43;
+  color: #f0f4f8;
+}
+
+header h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.4rem;
+}
+
+header p {
+  margin: 0;
+  max-width: 60rem;
+  line-height: 1.5;
+}
+
+main {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 1rem;
+  padding: 1rem 2rem 2rem;
+}
+
+.host-panel,
+.sandbox-area iframe {
+  background: #fff;
+  border: 1px solid #d9e2ec;
+  border-radius: 10px;
+  padding: 1rem;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+button {
+  border: 1px solid #2c5282;
+  background: #2c5282;
+  color: #fff;
+  border-radius: 6px;
+  padding: 0.4rem 0.8rem;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.counter {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.approval-card {
+  border: 1px solid #bcccdc;
+  border-radius: 8px;
+  padding: 0.8rem 1rem;
+  margin-bottom: 0.8rem;
+  background: #f8fafc;
+}
+
+.approval-card h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.approval-card p {
+  margin: 0.2rem 0;
+  font-size: 0.85rem;
+  word-break: break-all;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+  align-items: center;
+}
+
+.actions input {
+  flex: 1 1 12rem;
+  padding: 0.35rem;
+  border: 1px solid #9fb3c8;
+  border-radius: 6px;
+}
+
+.failure {
+  background: #fff1f0;
+  border: 1px solid #ffccc7;
+  color: #a8071a;
+  padding: 0.5rem;
+  border-radius: 6px;
+  white-space: pre-wrap;
+  font-size: 0.8rem;
+}
+
+.lock-banner {
+  color: #ad6800;
+  background: #fffbe6;
+  border: 1px solid #ffe58f;
+  border-radius: 6px;
+  padding: 0.4rem 0.6rem;
+}
+
+.sandbox-area {
+  display: grid;
+  gap: 1rem;
+}
+
+.sandbox-area iframe {
+  width: 100%;
+  min-height: 24rem;
+}
+
+.sandbox-controls {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.sandbox-controls button {
+  background: #f0f4f8;
+  color: #243b53;
+}
+
+.sandbox-log {
+  background: #102a43;
+  color: #d9e2ec;
+  border-radius: 8px;
+  padding: 0.8rem;
+  min-height: 6rem;
+  max-height: 12rem;
+  overflow: auto;
+  font-size: 0.75rem;
+  white-space: pre-wrap;
+}

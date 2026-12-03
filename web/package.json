@@ -1,0 +1,14 @@
+{
+  "name": "sandbox-download-gateway-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Host-side approval gateway and sandbox download shim for sandboxed Blob downloads.",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "test:integration": "GATEWAY_BASE_URL=http://localhost:8080 node --test test/integration.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
