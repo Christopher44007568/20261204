@@ -1,0 +1,8 @@
+{
+  "name": "违规消息（演示隔离）",
+  "version": "0.1.0",
+  "entry": "index.html",
+  "allowedMessages": ["ui:notify"],
+  "resources": [],
+  "lifecycle": { "loadTimeoutMs": 4000, "heartbeatIntervalMs": 800, "heartbeatTimeoutMs": 2500 }
+}

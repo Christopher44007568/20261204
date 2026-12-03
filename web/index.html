@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>本地 iframe 插件宿主</title>
+  <link rel="stylesheet" href="/host.css" />
+</head>
+<body>
+  <header>
+    <h1>本地 iframe 插件宿主</h1>
+    <div id="sim-controls">
+      <span>接口模拟器：</span>
+      <b id="sim-mode">…</b>
+      <button id="mode-healthy">切到健康</button>
+      <button id="mode-failing">切到失败</button>
+    </div>
+  </header>
+
+  <section id="context-bar">
+    <label>对象
+      <select id="ctx-object">
+        <option value="order">order</option>
+        <option value="user">user</option>
+        <option value="product">product</option>
+      </select>
+    </label>
+    <label>条件
+      <input id="ctx-conditions" value="status=open" />
+    </label>
+    <button id="ctx-apply">应用条件</button>
+    <span class="hint">切换对象/条件会广播给存活实例并写入追踪日志</span>
+  </section>
+
+  <main>
+    <aside id="plugin-list-panel">
+      <h2>插件清单</h2>
+      <ul id="plugin-list"></ul>
+    </aside>
+    <section id="instances"></section>
+    <aside id="trace-panel">
+      <h2>追踪日志（服务端）</h2>
+      <button id="trace-refresh">刷新</button>
+      <div id="failure-locator" class="hidden"></div>
+      <ul id="trace-list"></ul>
+    </aside>
+  </main>
+
+  <script type="module" src="/host.js"></script>
+</body>
+</html>

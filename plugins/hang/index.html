@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8" /></head>
+<body>
+  <p>该插件永远不与宿主握手，触发加载超时被终止。</p>
+  <script>
+    while (true) { /* 模拟卡死：不发送 plugin:hello */ }
+  </script>
+</body>
+</html>

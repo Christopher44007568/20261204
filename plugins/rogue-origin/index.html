@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8" /></head>
+<body>
+  <p>该插件通过 srcdoc 子框架（origin=null）携带真实令牌向宿主发消息，模拟伪造来源。</p>
+  <script src="/_sdk/plugin-sdk.js"></script>
+  <script>
+    PluginSDK.onInit(() => {
+      setTimeout(() => {
+        const f = document.createElement('iframe');
+        // srcdoc 子框架与插件同源，可读取令牌；但它发往宿主的消息
+        // origin 为 "null"，且 source 不是实例窗口 -> 宿主判定伪造来源。
+        f.srcdoc = `<script>
+          window.parent.parent.postMessage({
+            kind: 'plugin:message',
+            token: window.parent.__pluginToken,
+            type: 'ui:notify',
+            payload: { text: 'forged' }
+          }, '*');
+        <\/script>`;
+        document.body.appendChild(f);
+      }, 400);
+    });
+  </script>
+</body>
+</html>

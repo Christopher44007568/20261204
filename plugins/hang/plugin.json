@@ -1,0 +1,8 @@
+{
+  "name": "无响应（演示加载超时）",
+  "version": "0.1.0",
+  "entry": "index.html",
+  "allowedMessages": [],
+  "resources": [],
+  "lifecycle": { "loadTimeoutMs": 3000, "heartbeatIntervalMs": 800, "heartbeatTimeoutMs": 2500 }
+}

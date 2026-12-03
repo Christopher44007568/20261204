@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <style>
+    body { font-family: system-ui, sans-serif; font-size: 13px; margin: 8px; }
+    #out { background: #f4f5f7; border-radius: 4px; padding: 6px; min-height: 40px;
+           font-family: ui-monospace, monospace; white-space: pre-wrap; }
+    button { margin-right: 6px; }
+  </style>
+</head>
+<body>
+  <div>时钟插件 <span id="clock"></span></div>
+  <p>
+    <button id="query">查询当前条件</button>
+    <button id="crash">模拟崩溃</button>
+  </p>
+  <div id="out">等待初始化…</div>
+  <script src="/_sdk/plugin-sdk.js"></script>
+  <script>
+    let config = {};
+    let reqId = 0;
+    const out = document.getElementById('out');
+    setInterval(() => {
+      document.getElementById('clock').textContent = new Date().toLocaleTimeString();
+    }, 1000);
+    PluginSDK.onInit((c) => { config = c; out.textContent = '已初始化 ' + JSON.stringify(c); });
+    PluginSDK.onConfig((c) => { config = c; out.textContent = '条件已更新 ' + JSON.stringify(c); });
+    PluginSDK.onResponse((r) => {
+      out.textContent = '响应 status=' + r.status + '\n' + JSON.stringify(r.body, null, 2);
+    });
+    document.getElementById('query').onclick = () => {
+      PluginSDK.send('api:query', { reqId: ++reqId, object: config.object, conditions: config.conditions });
+    };
+    document.getElementById('crash').onclick = () => PluginSDK.stopHeartbeat();
+  </script>
+</body>
+</html>
