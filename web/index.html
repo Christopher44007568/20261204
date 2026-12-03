@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>采购合规问卷</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>采购合规问卷</h1>
+    <p class="subtitle">按采购类别与金额动态展示控制项 · 风险分驱动附加说明 · 采购合同环节样例接口</p>
+  </header>
+
+  <main class="layout">
+    <section class="panel" id="questionnaire-panel">
+      <h2>一、合规问卷</h2>
+
+      <div class="form-grid">
+        <label>
+          采购类别
+          <select id="category">
+            <option value="goods">货物</option>
+            <option value="service">服务</option>
+            <option value="works">工程</option>
+          </select>
+        </label>
+        <label>
+          采购金额（元）
+          <input id="amount" type="number" min="0" step="1000" value="100000" />
+        </label>
+      </div>
+
+      <div class="risk-banner" id="risk-banner">
+        <div><span>金额分支</span><strong id="base-level">-</strong></div>
+        <div><span>风险分</span><strong id="risk-score">-</strong></div>
+        <div><span>有效风险分支</span><strong id="risk-level">-</strong></div>
+      </div>
+
+      <div class="toolbar">
+        <button id="btn-jump" type="button">批量跳转下一项</button>
+        <button id="btn-batch-fill" type="button">批量填写可见项</button>
+        <button id="btn-submit" type="button" class="primary">提交问卷</button>
+      </div>
+
+      <div class="nav-summary" id="nav-summary" aria-live="polite"></div>
+      <div class="message" id="questionnaire-message"></div>
+      <div id="phases"></div>
+    </section>
+
+    <section class="panel" id="contract-panel">
+      <h2>二、采购合同环节</h2>
+      <label>
+        业务键
+        <select id="business-key"></select>
+      </label>
+      <div id="contract-status" class="contract-status"></div>
+
+      <div class="checkpoint-bar">
+        <button id="btn-checkpoint" type="button">创建检查点</button>
+        <select id="checkpoint-select"></select>
+        <button id="btn-rollback" type="button" class="warn">回退到检查点</button>
+      </div>
+      <div class="message" id="contract-message"></div>
+
+      <div class="dual-views">
+        <div class="view-card">
+          <h3>视图 A</h3>
+          <div class="filter-bar" id="filter-bar-a"></div>
+          <div id="view-a" class="line-list"></div>
+        </div>
+        <div class="view-card">
+          <h3>视图 B</h3>
+          <div class="filter-bar" id="filter-bar-b"></div>
+          <div id="view-b" class="line-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/lib/compliance.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
