@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d19">
+  <title>Isolated Gallery · 多实例隔离预览</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Isolated Gallery home">
+        <span class="brand-mark"><i></i><i></i><i></i></span>
+        <span>
+          <strong>Isolated Gallery</strong>
+          <small>sandboxed plugin observatory</small>
+        </span>
+      </a>
+      <div class="topbar-meta">
+        <div class="service-chip" id="service-chip" data-state="checking">
+          <span class="dot"></span>
+          <span id="service-text">checking Go handler</span>
+        </div>
+        <button class="ghost-btn" id="refresh-btn" title="Refresh instances">Refresh</button>
+        <button class="accent-btn" id="new-instance-btn">+ New instance</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <span class="overline">OPAQUE ORIGIN · EXPLICIT ALLOWLIST · ONE REALM EACH</span>
+          <h1>Preview many.<br><em>Leak nothing.</em></h1>
+          <p>Every card is a local plugin running inside its own <code>sandbox="allow-scripts"</code> iframe. Permissions and message allowlists are enforced by the Go gate before any command reaches a realm.</p>
+        </div>
+        <div class="metric-grid">
+          <div class="metric"><span id="metric-active">0</span><label>active realms</label></div>
+          <div class="metric"><span id="metric-messages">0</span><label>gated messages</label></div>
+          <div class="metric"><span id="metric-events">0</span><label>scoped events</label></div>
+          <div class="metric accent"><span id="metric-ignored">0</span><label>late replies ignored</label></div>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <div class="gallery-column">
+          <div class="section-head">
+            <div>
+              <span class="section-kicker">Realm gallery</span>
+              <h2>Independent plugin instances</h2>
+            </div>
+            <div class="section-actions">
+              <div class="filter-group" role="group" aria-label="Filter instances">
+                <button class="filter is-active" data-filter="all">All</button>
+                <button class="filter" data-filter="active">Active</button>
+                <button class="filter" data-filter="paused">Paused</button>
+                <button class="filter" data-filter="error">Errors</button>
+              </div>
+              <span class="count-pill" id="instance-count">0 instances</span>
+            </div>
+          </div>
+          <div class="gallery-grid" id="gallery-grid" aria-live="polite">
+            <div class="empty-state" id="gallery-empty">
+              <span class="spinner"></span>
+              <strong>Loading isolated realms…</strong>
+              <small>Fetching local plugin manifests from Go.</small>
+            </div>
+          </div>
+        </div>
+
+        <aside class="lab-column">
+          <section class="lab-card" id="fault-lab">
+            <div class="lab-head">
+              <div>
+                <span class="section-kicker">Go failure router</span>
+                <h3>Fault laboratory</h3>
+              </div>
+              <span class="live-badge"><i></i> live</span>
+            </div>
+            <p class="lab-copy">These handlers deliberately return abnormal paths. Every response carries an <code>X-Request-ID</code> that appears in evidence.</p>
+            <label class="field-label" for="fault-instance">Target instance</label>
+            <select id="fault-instance" class="select-input"></select>
+            <div class="fault-modes" id="fault-modes"></div>
+            <div class="delay-row">
+              <label for="fault-delay">Delay before reply</label>
+              <input id="fault-delay" type="number" min="0" max="8000" step="100" value="1600">
+              <span>ms</span>
+            </div>
+            <div class="lab-actions">
+              <button class="accent-btn" id="run-fault-btn">Run fault</button>
+              <button class="ghost-btn" id="race-btn" title="Start a delayed reply, close the instance, then prove the reply is ignored">Close-race demo</button>
+            </div>
+            <div class="console" id="fault-console">
+              <div class="console-title"><span>response.evidence</span><span id="console-state">idle</span></div>
+              <pre id="fault-output">Choose a mode and run a fault against one realm.</pre>
+            </div>
+            <div class="contract-note">
+              <strong>Close-race invariant</strong>
+              <span>A response arriving after disposal is discarded and recorded through <code>POST /api/evidence/ignored</code>.</span>
+            </div>
+          </section>
+
+          <section class="lab-card evidence-card">
+            <div class="lab-head">
+              <div>
+                <span class="section-kicker">Auditable trail</span>
+                <h3>Request evidence</h3>
+              </div>
+              <button class="mini-btn" id="refresh-evidence">Refresh</button>
+            </div>
+            <div class="evidence-filter">
+              <select id="evidence-instance" class="select-input">
+                <option value="">All instances</option>
+              </select>
+            </div>
+            <ol class="evidence-list" id="evidence-list">
+              <li class="evidence-empty">No evidence loaded.</li>
+            </ol>
+          </section>
+        </aside>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Go handler · opaque-origin iframes · server gate + client epoch guard</span>
+      <span id="footer-version">services checking</span>
+    </footer>
+  </div>
+
+  <dialog id="create-dialog" class="create-dialog">
+    <form method="dialog" id="create-form">
+      <div class="dialog-head">
+        <div>
+          <span class="section-kicker">New isolated realm</span>
+          <h2>Choose plugin &amp; privilege envelope</h2>
+        </div>
+        <button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button>
+      </div>
+      <div class="dialog-body">
+        <div class="plugin-picker" id="plugin-picker"></div>
+        <div class="form-grid">
+          <label class="form-field">
+            <span>Instance label</span>
+            <input id="instance-label" type="text" maxlength="80" placeholder="e.g. Alpha Counter">
+          </label>
+          <div class="form-field">
+            <span>Identity preview</span>
+            <div class="identity-preview"><span class="dot"></span> new realm on submit</div>
+          </div>
+        </div>
+        <div class="config-grid">
+          <section class="config-block">
+            <div class="config-head"><strong>Permissions</strong><span>capability grants</span></div>
+            <div id="permission-list" class="check-list"></div>
+          </section>
+          <section class="config-block">
+            <div class="config-head"><strong>Message allowlist</strong><span>explicit types only</span></div>
+            <div id="message-list" class="check-list message-checks"></div>
+          </section>
+        </div>
+        <div class="form-error" id="form-error" role="alert"></div>
+      </div>
+      <div class="dialog-actions">
+        <span class="dialog-hint">Allowed inbound messages must have their permission granted.</span>
+        <button class="ghost-btn" type="button" data-close-dialog>Cancel</button>
+        <button class="accent-btn" type="submit" id="create-submit">Create realm</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

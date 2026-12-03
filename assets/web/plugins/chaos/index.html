@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/plugins/shared.css">
+  <style>:root { --accent: #fb7185; }</style>
+  <script src="/sdk/plugin-sdk.js"></script>
+  <script src="/plugins/chaos/plugin.js" defer></script>
+</head>
+<body>
+  <main class="plugin">
+    <div class="plugin-head">
+      <span class="eyebrow">Chaos Cell</span>
+      <span class="realm-chip" data-realm>realm booting</span>
+    </div>
+    <div class="chaos-state" data-state>
+      <span class="signal" data-signal></span>
+      <div><strong data-title>Calm</strong><small data-detail>Local failure containment is armed.</small></div>
+    </div>
+    <div class="callout">An uncaught error stays inside this iframe. Neighbouring realms keep their globals and timers.</div>
+    <div class="button-row">
+      <button data-throw>Throw here</button>
+      <button data-loop>Heartbeat</button>
+      <button data-recover>Recover</button>
+    </div>
+  </main>
+  <div class="paused-veil"><div><strong>Paused</strong><span>Failure state retained · commands ignored</span></div></div>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/plugins/shared.css">
+  <style>:root { --accent: #ffb454; }</style>
+  <script src="/sdk/plugin-sdk.js"></script>
+  <script src="/plugins/counter/plugin.js" defer></script>
+</head>
+<body>
+  <main class="plugin">
+    <div class="plugin-head">
+      <span class="eyebrow">Counter Realm</span>
+      <span class="realm-chip" data-realm>realm booting</span>
+    </div>
+    <div>
+      <div class="hero-value" data-count>0</div>
+      <div class="hero-meta" data-epoch>window.realmCount · epoch starting</div>
+    </div>
+    <div class="callout">All state lives on <span class="tag">window.realmCount</span>. Rebuilding replaces this window entirely.</div>
+    <div class="button-row">
+      <button class="primary" data-add="1">+1 local</button>
+      <button data-add="5">+5</button>
+      <button data-reset>Reset epoch</button>
+    </div>
+    <div class="log-line" data-log>ready for commands</div>
+  </main>
+  <div class="paused-veil"><div><strong>Paused</strong><span>Configuration retained · messages ignored</span></div></div>
+</body>
+</html>

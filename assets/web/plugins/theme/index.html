@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/plugins/shared.css">
+  <style>:root { --accent: #7dd3fc; }</style>
+  <script src="/sdk/plugin-sdk.js"></script>
+  <script src="/plugins/theme/plugin.js" defer></script>
+</head>
+<body>
+  <main class="plugin">
+    <div class="plugin-head">
+      <span class="eyebrow">Tint Studio</span>
+      <span class="realm-chip" data-realm>realm booting</span>
+    </div>
+    <div class="swatch" data-swatch>
+      <span data-hue>#7dd3fc</span>
+      <small>instance-local token</small>
+    </div>
+    <input data-slider type="range" min="0" max="360" value="198" aria-label="Local hue">
+    <div class="button-row">
+      <button data-preset="#7dd3fc">Cyan</button>
+      <button data-preset="#c4b5fd">Violet</button>
+      <button data-preset="#fda4af">Rose</button>
+    </div>
+    <div class="callout"><span class="tag">theme:set</span> is gated by the <b>theme</b> permission.</div>
+  </main>
+  <div class="paused-veil"><div><strong>Paused</strong><span>Last hue retained · changes ignored</span></div></div>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/plugins/shared.css">
+  <style>:root { --accent: #c4b5fd; }</style>
+  <script src="/sdk/plugin-sdk.js"></script>
+  <script src="/plugins/notes/plugin.js" defer></script>
+</head>
+<body>
+  <main class="plugin">
+    <div class="plugin-head">
+      <span class="eyebrow">Scoped Notes</span>
+      <span class="realm-chip" data-realm>realm booting</span>
+    </div>
+    <div class="notes-shell">
+      <input data-note-input type="text" maxlength="80" placeholder="A note for this realm only…">
+      <button class="primary" data-add>Add</button>
+    </div>
+    <ul class="notes-list" data-list><li class="empty">No notes yet.</li></ul>
+    <div class="button-row">
+      <button data-copy disabled>Copy latest</button>
+      <button data-clear disabled>Clear</button>
+    </div>
+  </main>
+  <div class="paused-veil"><div><strong>Paused</strong><span>Notes retained · clipboard disabled</span></div></div>
+</body>
+</html>

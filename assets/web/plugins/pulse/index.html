@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/plugins/shared.css">
+  <style>:root { --accent: #86efac; }</style>
+  <script src="/sdk/plugin-sdk.js"></script>
+  <script src="/plugins/pulse/plugin.js" defer></script>
+</head>
+<body>
+  <main class="plugin">
+    <div class="plugin-head">
+      <span class="eyebrow">Pulse Monitor</span>
+      <span class="realm-chip" data-realm>realm booting</span>
+    </div>
+    <div class="pulse-row">
+      <div class="pulse-orb" data-orb><i></i></div>
+      <div><div class="hero-value" data-ticks>0</div><div class="hero-meta" data-state>timer idle</div></div>
+    </div>
+    <div class="callout">Timer handles are owned by <span class="tag">Bridge.every()</span> and cleared on pause or close.</div>
+    <div class="button-row">
+      <button class="primary" data-start>Start pulse</button>
+      <button data-stop>Stop</button>
+    </div>
+  </main>
+  <div class="paused-veil"><div><strong>Paused</strong><span>Timer cleared · interval retained</span></div></div>
+</body>
+</html>
