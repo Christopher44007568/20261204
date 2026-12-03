@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>出版物投稿受理工作流</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <h1>出版物投稿受理工作台</h1>
+        <p class="subtitle">按文章类型核验附件与声明 · 生成补充材料请求清单 · 缺项即时更新 · 过期回调丢弃留痕</p>
+        <span class="epoch-pill" data-testid="stage-epoch">出版物环节会话 epoch=0</span>
+      </div>
+    </header>
+
+    <div id="toast" class="toast" data-testid="toast" role="status" aria-live="polite"></div>
+
+    <main class="page">
+      <section id="stage-closed" class="closed-screen hidden" data-testid="stage-closed">
+        <div class="closed-card">
+          <h2>出版物环节已关闭</h2>
+          <p>环节内的在途回调已按 epoch 失效；重新进入时将从服务端加载已保存的受理结果。</p>
+          <button type="button" class="btn primary big" data-testid="reenter-stage" data-action="reenter-stage">
+            重新进入出版物环节
+          </button>
+        </div>
+      </section>
+      <section id="stage" data-testid="publication-stage" aria-label="出版物投稿受理环节"></section>
+    </main>
+
+    <footer class="footer">
+      <span>pubintake · Go 请求处理器按请求隔离并发输出 · 数据持久化于 <code>data/pubintake.json</code></span>
+    </footer>
+
+    <script type="module" src="/js/app.js"></script>
+  </body>
+</html>

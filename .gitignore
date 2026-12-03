@@ -1,0 +1,9 @@
+# Runtime data and local test artifacts
+/data/*.json
+/data/blobs/
+/artifacts/compare/
+/artifacts/screenshots/
+*.out
+/pubintake
+/server
+node_modules/

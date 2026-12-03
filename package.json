@@ -1,0 +1,16 @@
+{
+  "name": "pubintake-publication-workflow",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "出版物投稿受理工作流（Go 请求处理器 + 原生 JS 状态机）",
+  "scripts": {
+    "test": "node --test 'test/**/*.test.js'",
+    "e2e:api": "node scripts/e2e-api.mjs",
+    "e2e:ui": "node scripts/ui-e2e.mjs",
+    "compare": "node scripts/page-compare.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2"
+  }
+}
