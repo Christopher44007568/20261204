@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>合同受理审查工作台</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">📋 合同受理审查工作台</div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="scenarios">场景中心（边界数据）</button>
+      <button class="tab" data-tab="contracts">合同与版本</button>
+      <button class="tab" data-tab="workbench">审查工作台</button>
+      <button class="tab" data-tab="archive">只读归档</button>
+    </nav>
+    <div class="actor-box">
+      操作人 <input id="actor" value="张三" maxlength="12" />
+    </div>
+  </header>
+
+  <main>
+    <!-- 场景中心 -->
+    <section id="tab-scenarios" class="tab-panel active">
+      <div class="panel-head">
+        <h2>Go 样例接口生成的边界场景</h2>
+        <p class="hint">切换场景可预览规则路径（材料 + 审查步骤）；一键演练将创建合同并执行完整动作脚本。</p>
+      </div>
+      <div id="scenario-list" class="card-grid"></div>
+      <div id="scenario-preview" class="preview hidden"></div>
+    </section>
+
+    <!-- 合同列表 -->
+    <section id="tab-contracts" class="tab-panel">
+      <div class="panel-head">
+        <h2>合同与受理版本</h2>
+        <button class="btn" id="btn-new-contract">＋ 手工新建受理</button>
+      </div>
+      <div id="contract-list"></div>
+    </section>
+
+    <!-- 工作台 -->
+    <section id="tab-workbench" class="tab-panel">
+      <div id="workbench-empty" class="empty">请从合同列表或场景中心选择一个受理任务</div>
+      <div id="workbench" class="hidden"></div>
+    </section>
+
+    <!-- 只读归档 -->
+    <section id="tab-archive" class="tab-panel">
+      <div class="panel-head">
+        <h2>终止/通过归档（全部只读可查）</h2>
+        <p class="hint">终止后的内容不可变更；重新受理会建立新版本，旧版本保留在此处。</p>
+      </div>
+      <div id="archive-list"></div>
+    </section>
+  </main>
+
+  <div id="modal-root"></div>
+  <div id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
