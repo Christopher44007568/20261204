@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSS 主题变量安全导入器</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <h1>CSS 主题变量安全导入器</h1>
+    <p>仅提取允许的设计变量，拒绝外部 URL、脚本表达式与危险属性。</p>
+  </header>
+  <main>
+    <section class="panel" id="import-panel">
+      <h2>1. 粘贴本地样式片段</h2>
+      <textarea id="css-input" rows="8" spellcheck="false"
+        placeholder=":root { --color-primary: #4f46e5; --space-md: 16px; }"></textarea>
+      <div class="row">
+        <button id="parse-btn">解析片段</button>
+        <button id="cancel-btn" disabled>取消本次导入</button>
+        <span id="request-id" class="muted"></span>
+      </div>
+      <div id="parse-result"></div>
+      <div id="conflict-panel" hidden>
+        <h3>同名变量逐项确认</h3>
+        <div id="conflict-list"></div>
+      </div>
+      <div class="row">
+        <button id="import-btn" disabled>确认导入</button>
+        <span id="import-status" class="muted"></span>
+      </div>
+    </section>
+
+    <section class="panel" id="theme-panel">
+      <h2>2. 当前主题变量</h2>
+      <div id="variable-list"></div>
+      <h3>颜色预览</h3>
+      <div id="color-preview" class="swatches"></div>
+      <h3>间距预览</h3>
+      <div id="spacing-preview"></div>
+    </section>
+
+    <section class="panel" id="component-panel">
+      <h2>3. 组件实时预览</h2>
+      <p class="muted">删除变量后，依赖它且无默认值的组件进入失效状态；有默认值的组件显示回退状态。</p>
+      <div id="component-preview"></div>
+    </section>
+  </main>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
