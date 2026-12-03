@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>基金资格筛查结果</title>
+  <style>
+    :root { --pass:#1a7f37; --fail:#b42318; --warn:#b54708; --muted:#667085; --line:#e4e7ec; }
+    * { box-sizing: border-box; }
+    body { font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; margin:0; background:#f9fafb; color:#1d2939; }
+    header { padding:20px 28px; background:#101828; color:#fff; }
+    header h1 { margin:0 0 6px; font-size:20px; }
+    header .sub { color:#cbd5e1; font-size:13px; }
+    main { max-width:1080px; margin:24px auto; padding:0 20px; display:grid; gap:20px; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px 20px; }
+    .card h2 { margin:0 0 14px; font-size:16px; }
+    .verdict { display:inline-block; padding:6px 14px; border-radius:999px; font-weight:600; }
+    .verdict.eligible { background:#dcfae6; color:var(--pass); }
+    .verdict.denied { background:#fee4e2; color:var(--fail); }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+    th { color:var(--muted); font-weight:600; background:#fcfcfd; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:6px; font-size:12px; font-weight:600; }
+    .tag.pass { background:#dcfae6; color:var(--pass); }
+    .tag.fail { background:#fee4e2; color:var(--fail); }
+    .tag.override { background:#fef0c7; color:var(--warn); }
+    .tag.readonly { background:#eaecf0; color:#475467; }
+    .muted { color:var(--muted); font-size:12px; }
+    .path-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+    .path-box { border:1px solid var(--line); border-radius:10px; padding:10px; }
+    .path-box b { display:block; font-size:12px; color:var(--muted); margin-bottom:6px; }
+    code { background:#f2f4f7; padding:1px 5px; border-radius:4px; font-size:12px; }
+    form { display:flex; gap:8px; flex-wrap:wrap; align-items:end; }
+    label { font-size:12px; color:var(--muted); display:grid; gap:4px; }
+    input, select { padding:7px 9px; border:1px solid var(--line); border-radius:8px; font-size:13px; min-width:140px; }
+    button { padding:8px 14px; border:0; border-radius:8px; background:#2563eb; color:#fff; font-weight:600; cursor:pointer; }
+    button.ghost { background:#fff; color:#344054; border:1px solid var(--line); }
+    button:disabled { opacity:.55; cursor:not-allowed; }
+    .flash { font-size:13px; padding:8px 10px; border-radius:8px; display:none; }
+    .flash.ok { display:block; background:#dcfae6; color:var(--pass); }
+    .flash.err { display:block; background:#fee4e2; color:var(--fail); }
+    ul.tight { margin:6px 0 0; padding-left:18px; font-size:13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>基金资格筛查结果页</h1>
+    <div class="sub">展示每条规则结果、人工例外、最终决定路径与历史只读记录</div>
+  </header>
+  <main>
+    <section class="card">
+      <h2>申请单</h2>
+      <form id="app-form">
+        <label>申请单 ID<input id="app-id" value="app-001" /></label>
+        <button type="submit">加载</button>
+        <button type="button" class="ghost" id="run-btn">重新筛查</button>
+      </form>
+      <div id="flash" class="flash"></div>
+    </section>
+
+    <section class="card">
+      <h2>单字段修改（仅重算依赖规则）</h2>
+      <form id="patch-form">
+        <label>字段
+          <select id="patch-field">
+            <option value="region">地区 region</option>
+            <option value="project_stage">项目阶段 project_stage</option>
+            <option value="credit_rating">信用评级 credit_rating</option>
+            <option value="operating_years">经营年限 operating_years</option>
+            <option value="self_funded_ratio">自筹比例 self_funded_ratio</option>
+          </select>
+        </label>
+        <label>新值<input id="patch-value" placeholder="east / AA / 3 / 0.4" /></label>
+        <button type="submit">提交字段修改</button>
+        <span class="muted">材料与地区字段分离存储，切换地区不会删除已上传材料。</span>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>最终决定</h2>
+      <div id="verdict"></div>
+      <div id="path" class="path-grid" style="margin-top:14px;"></div>
+    </section>
+
+    <section class="card">
+      <h2>逐规则结果（多规则失败全部列出）</h2>
+      <table>
+        <thead><tr><th>规则</th><th>分类</th><th>版本</th><th>依赖字段</th><th>结果</th><th>说明 / 例外</th></tr></thead>
+        <tbody id="rules-body"></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>历史筛查记录（后到结果不得改写已确认结论）</h2>
+      <table>
+        <thead><tr><th>运行 ID</th><th>动作</th><th>状态</th><th>结论哈希</th><th>创建时间</th><th>操作</th></tr></thead>
+        <tbody id="runs-body"></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>人工例外（含审批来源与有效期）</h2>
+      <table>
+        <thead><tr><th>例外 ID</th><th>规则</th><th>审批来源</th><th>有效期至</th><th>状态</th><th>复核备注</th></tr></thead>
+        <tbody id="exceptions-body"></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>请求代理记录（来源可回放）</h2>
+      <table>
+        <thead><tr><th>请求 ID</th><th>方法</th><th>路径</th><th>来源 IP / UA</th><th>时间</th><th>操作</th></tr></thead>
+        <tbody id="proxy-body"></tbody>
+      </table>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
