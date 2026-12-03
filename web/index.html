@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>本地邮件 HTML 预览器</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="toolbar">
+  <h1>本地邮件预览器</h1>
+  <label>模拟响应
+    <select id="simulate">
+      <option value="">正常</option>
+      <option value="empty">空结果</option>
+      <option value="error">错误</option>
+    </select>
+  </label>
+  <button id="reload">重新加载列表</button>
+  <button id="importLegacy">导入旧数据</button>
+  <button id="replayOps">重放操作</button>
+  <input id="filter" type="search" placeholder="过滤条件（主题/发件人/文件夹）">
+  <button id="syncViews">同步两个视图</button>
+</header>
+
+<div id="feedback" class="feedback" hidden></div>
+
+<main class="layout">
+  <section class="pane" id="listPane">
+    <h2>邮件列表（视图 A）</h2>
+    <ul id="emailList" class="email-list"></ul>
+  </section>
+
+  <section class="pane" id="mirrorPane">
+    <h2>同步视图（视图 B）</h2>
+    <ul id="mirrorList" class="email-list compact"></ul>
+  </section>
+
+  <section class="pane preview-pane" id="previewPane">
+    <div class="preview-head">
+      <h2>沙箱预览</h2>
+      <button id="closePreview" disabled>关闭预览</button>
+    </div>
+    <div id="blockedPanel" class="blocked-panel" hidden>
+      <h3>被阻断 / 缺失的资源</h3>
+      <ul id="blockedList"></ul>
+    </div>
+    <div id="sandboxHost" class="sandbox-host">
+      <p class="hint">从列表选择一封邮件进行沙箱预览。</p>
+    </div>
+  </section>
+</main>
+
+<dialog id="linkDialog">
+  <h3>链接目标摘要（未导航）</h3>
+  <dl id="linkSummary"></dl>
+  <form method="dialog"><button>关闭</button></form>
+</dialog>
+
+<script src="sandbox.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
