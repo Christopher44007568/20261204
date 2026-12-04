@@ -1,0 +1,53 @@
+{
+  "directives": [
+    {
+      "name": "script-src",
+      "label": "脚本",
+      "sources": [
+        { "value": "'self'", "status": "known" },
+        { "value": "https://cdn.example.com", "status": "known" },
+        { "value": "https://cdn.example.com", "status": "known", "note": "重复条目" },
+        { "value": "https://analytics.example.com", "status": "known" },
+        { "value": "HTTPS://CDN.EXAMPLE.COM", "status": "illegal", "reason": "大小写变体绕过" },
+        { "value": "https://cdn.example.com/* comment */", "status": "illegal", "reason": "注释注入" },
+        { "value": "javascript:alert(1)", "status": "illegal", "reason": "危险协议" },
+        { "value": "*", "status": "known", "note": "过宽通配" },
+        { "value": "https://unknown-cdn.io", "status": "unknown" }
+      ]
+    },
+    {
+      "name": "style-src",
+      "label": "样式",
+      "sources": [
+        { "value": "'self'", "status": "known" },
+        { "value": "https://fonts.example.com", "status": "known" },
+        { "value": "'unsafe-inline'", "status": "known", "note": "内联样式" },
+        { "value": "https://fonts.example.com", "status": "known", "note": "重复条目" },
+        { "value": "https://evil.example.net/'/**/'", "status": "illegal", "reason": "注释注入" }
+      ]
+    },
+    {
+      "name": "img-src",
+      "label": "图片",
+      "sources": [
+        { "value": "'self'", "status": "known" },
+        { "value": "data:", "status": "known" },
+        { "value": "https://images.example.com", "status": "known" },
+        { "value": "https://*.example.com", "status": "known", "note": "子域通配" },
+        { "value": "HTTPS://IMAGES.EXAMPLE.COM", "status": "illegal", "reason": "大小写变体绕过" }
+      ]
+    },
+    {
+      "name": "connect-src",
+      "label": "网络请求",
+      "sources": [
+        { "value": "'self'", "status": "known" },
+        { "value": "https://api.example.com", "status": "known" },
+        { "value": "wss://socket.example.com", "status": "known" },
+        { "value": "https://api.example.com", "status": "known", "note": "重复条目" },
+        { "value": "http://*", "status": "illegal", "reason": "明文协议加通配" },
+        { "value": "https://telemetry.unknown.net", "status": "unknown" }
+      ]
+    }
+  ]
+}

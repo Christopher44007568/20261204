@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>内容安全策略生成器</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>内容安全策略生成器</h1>
+    <div id="api-status" class="api-status">正在连接数据模拟器…</div>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>严格程度</h2>
+      <div class="strictness">
+        <label><input type="radio" name="level" value="loose" /> 宽松</label>
+        <label><input type="radio" name="level" value="standard" checked /> 标准</label>
+        <label><input type="radio" name="level" value="strict" /> 严格</label>
+      </div>
+      <p class="hint">切换严格程度会先展示差异，确认后才生效。</p>
+      <h2>资源来源（按指令分组）</h2>
+      <div id="directives"></div>
+    </section>
+
+    <section class="panel">
+      <h2>生成策略</h2>
+      <pre id="policy-output">（尚未生成）</pre>
+      <h2>差异（相对上一确认策略）</h2>
+      <div id="diff-output" class="diff">无变化</div>
+      <h2>检测结果</h2>
+      <ul id="issues"></ul>
+      <div class="actions">
+        <button id="confirm-btn" disabled>确认当前策略</button>
+        <button id="undo-btn" disabled>撤销收紧</button>
+      </div>
+      <div id="pending-confirm" class="pending hidden">
+        <p>严格程度变更待确认，差异如上。是否应用？</p>
+        <button id="apply-level-btn">应用变更</button>
+        <button id="cancel-level-btn">取消</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="policy.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

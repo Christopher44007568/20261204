@@ -1,0 +1,88 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  background: #f4f6f8;
+  color: #1f2933;
+}
+header {
+  background: #1f2933;
+  color: #fff;
+  padding: 16px 24px;
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+header h1 { font-size: 20px; margin: 0; }
+.api-status { font-size: 13px; opacity: 0.85; }
+.api-status.ok { color: #7ee2a8; }
+.api-status.retrying { color: #ffd166; }
+.api-status.fail { color: #ff8a8a; }
+main {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding: 16px 24px;
+}
+@media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+.panel {
+  background: #fff;
+  border: 1px solid #d9e2ec;
+  border-radius: 8px;
+  padding: 16px;
+}
+.panel h2 { font-size: 15px; margin: 12px 0 8px; }
+.panel h2:first-child { margin-top: 0; }
+.hint { font-size: 12px; color: #7b8794; margin: 4px 0 0; }
+.strictness { display: flex; gap: 16px; }
+.directive {
+  border: 1px solid #e4ebf2;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+}
+.directive h3 { margin: 0 0 6px; font-size: 14px; }
+.source { display: flex; align-items: center; gap: 8px; padding: 2px 0; font-size: 13px; }
+.source code { background: #f0f4f8; padding: 1px 6px; border-radius: 4px; }
+.source.illegal code { background: #fde8e8; color: #c0392b; text-decoration: line-through; }
+.source.unknown code { background: #fff6e0; }
+.tag { font-size: 11px; padding: 1px 6px; border-radius: 4px; }
+.tag.illegal { background: #fde8e8; color: #c0392b; }
+.tag.unknown { background: #fff6e0; color: #b7791f; }
+.tag.dup { background: #e4ebf2; color: #52606d; }
+pre#policy-output {
+  background: #102a43;
+  color: #bcccdc;
+  padding: 12px;
+  border-radius: 6px;
+  white-space: pre-wrap;
+  word-break: break-all;
+  font-size: 13px;
+}
+.diff .added { color: #2f9e44; }
+.diff .removed { color: #c0392b; text-decoration: line-through; }
+.diff .dir-name { font-weight: 600; }
+#issues { margin: 0; padding-left: 18px; font-size: 13px; }
+#issues .error { color: #c0392b; }
+#issues .warn { color: #b7791f; }
+#issues .info { color: #52606d; }
+.actions { display: flex; gap: 8px; margin-top: 12px; }
+button {
+  padding: 6px 14px;
+  border: 1px solid #1f6feb;
+  background: #1f6feb;
+  color: #fff;
+  border-radius: 6px;
+  cursor: pointer;
+}
+button:disabled { background: #9fb3c8; border-color: #9fb3c8; cursor: not-allowed; }
+.pending {
+  margin-top: 12px;
+  padding: 10px;
+  border: 1px dashed #b7791f;
+  border-radius: 6px;
+  background: #fffaf0;
+}
+.pending.hidden { display: none; }
+.pending button { margin-right: 8px; }
