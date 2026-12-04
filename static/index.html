@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>编辑内容嵌入策略中心</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">🛡️</span>
+    <div>
+      <h1>编辑内容嵌入策略中心</h1>
+      <p class="brand-sub">视频占位 · 代码片段 · 图表组件 · iframe —— 来源 / 权限 / 降级文本逐嵌入独立声明</p>
+    </div>
+  </div>
+  <div class="sim-controls" aria-label="Go 数据模拟器联调控制">
+    <label class="sim-field">模拟延迟
+      <input id="delayMs" type="number" min="0" max="4000" step="50" value="650" inputmode="numeric">
+      <span class="unit">ms</span>
+    </label>
+    <label class="sim-field">请求故障
+      <select id="simMode">
+        <option value="ok">正常响应</option>
+        <option value="fail">模拟失败（仅当前请求携带）</option>
+      </select>
+    </label>
+    <span id="serverHealth" class="health" role="status">模拟器检测中…</span>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="doc-pane" aria-label="文档与嵌入列表">
+    <div class="doc-toolbar">
+      <div class="doc-heading">
+        <h2 id="docTitle">加载文档中…</h2>
+        <div id="docMeta" class="doc-meta"></div>
+      </div>
+      <div class="doc-actions">
+        <label class="switch-label" title="文档级 iframe 总开关：关闭后已有 iframe 实例先静止再替换为静态占位">
+          <span>文档级 iframe 开关</span>
+          <span class="switch">
+            <input id="iframeSwitch" type="checkbox" checked>
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+          </span>
+          <strong id="iframeSwitchState" class="switch-state">已开启</strong>
+        </label>
+        <button id="loadImportSampleBtn" type="button" class="btn btn-ghost">载入导入样例</button>
+        <button id="importBtn" type="button" class="btn btn-ghost">导入文档</button>
+        <input id="importFile" type="file" accept="application/json,.json" hidden>
+        <button id="resetBtn" type="button" class="btn btn-ghost">重置示例</button>
+      </div>
+    </div>
+
+    <div id="isolationBanner" class="banner banner-isolation" hidden></div>
+    <div id="conflictSummary" class="conflict-summary" aria-live="polite"></div>
+
+    <div id="embedList" class="embed-list" aria-label="嵌入实例与策略声明"></div>
+  </section>
+
+  <aside class="center-pane" aria-label="策略操作结果区">
+    <section class="result-panel">
+      <div class="panel-head">
+        <h2>策略操作结果</h2>
+        <button id="clearResults" type="button" class="btn btn-mini">清空结果</button>
+      </div>
+      <div id="actionStatus" class="action-status" role="status" aria-live="polite">空闲：修改任意嵌入声明后点击“保存该嵌入声明”</div>
+      <ul id="resultList" class="result-list"></ul>
+      <div class="ledger-head">
+        <h3>已生效副作用台账</h3>
+        <span class="ledger-hint">按 actionId / effectId 幂等去重，重试不重复入账</span>
+      </div>
+      <ul id="effectLedger" class="effect-ledger"></ul>
+    </section>
+
+    <section class="rules-panel">
+      <h2>策略规则速览</h2>
+      <ul class="rules-list">
+        <li>每个嵌入编号（如 <code>EMB-004</code>）独立保存允许来源、权限与降级文本，修改只作用于对应卡片。</li>
+        <li>关闭执行类权限或文档 iframe 开关后，已有实例先进入“静止中”，再替换为带降级文本的静态占位。</li>
+        <li>来源不匹配、非法协议、同批重复声明等冲突都会列出具体嵌入编号，可一键定位卡片。</li>
+        <li>导入文档只采用载荷内声明，不继承宿主当前的 iframe 开关与权限。</li>
+        <li>每次尝试在结果区独立成条，成功与失败不合并；重试复用同一 actionId，副作用幂等。</li>
+      </ul>
+    </section>
+  </aside>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

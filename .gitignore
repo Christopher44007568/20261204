@@ -1,0 +1,5 @@
+/policycenter
+/embedpolicy
+*.test
+/test/shots/
+node_modules/
