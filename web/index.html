@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>SVG Lockroom · 上传安全查看器</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"><span></span></span>
+          <div>
+            <p class="brand-name">SVG LOCKROOM</p>
+            <p class="brand-caption">隔离检查与安全预览</p>
+          </div>
+        </div>
+        <div class="topbar-state">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span id="systemState">本地隔离服务 · 就绪</span>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="intake-column" aria-labelledby="intakeTitle">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">01 / INTAKE</p>
+              <h1 id="intakeTitle">先检查，再查看。</h1>
+            </div>
+            <span class="limit-chip">MAX 8 MB</span>
+          </div>
+
+          <div class="drop-zone" id="dropZone">
+            <input id="fileInput" type="file" accept=".svg,image/svg+xml" aria-label="选择 SVG 文件">
+            <div class="drop-glyph" aria-hidden="true"><span>SVG</span></div>
+            <p class="drop-title">拖入 SVG，或选择本地文件</p>
+            <p class="drop-copy">文件始终保留只读。检查完成前不会创建预览。</p>
+            <button class="button primary" id="chooseButton" type="button">选择 SVG</button>
+            <div class="sample-row">
+              <span>试试：</span>
+              <button type="button" class="text-button" id="maliciousSample">风险样本</button>
+              <button type="button" class="text-button" id="safeSample">安全样本</button>
+            </div>
+          </div>
+
+          <article class="file-card" id="fileCard" hidden>
+            <div class="file-icon" aria-hidden="true">S</div>
+            <div class="file-copy">
+              <p class="file-name" id="fileName">尚未选择文件</p>
+              <p class="file-meta"><span id="fileSize">0 KB</span><span class="dot-sep">·</span><span>原始文件只读</span></p>
+            </div>
+            <span class="lock-chip">LOCKED</span>
+          </article>
+
+          <div class="truth-banner">
+            <span class="truth-icon" aria-hidden="true">!</span>
+            <p><strong>原始 SVG 不进入主页面 DOM。</strong> 检查与清洗在 Go 本地服务中完成，只有确认后的节点会进入隔离帧。</p>
+          </div>
+
+          <article class="checks-card" aria-labelledby="checksTitle">
+            <div class="card-head">
+              <div>
+                <p class="eyebrow">02 / INSPECTION</p>
+                <h2 id="checksTitle">安全检查明细</h2>
+              </div>
+              <span class="summary-badge" id="scanSummary">等待文件</span>
+            </div>
+            <ol class="check-list" id="checkList" aria-live="polite"></ol>
+            <p class="checks-footnote" id="checksFootnote">脚本、事件、外部图片、外部字体与嵌入内容会逐项核验。</p>
+          </article>
+
+          <article class="findings-card" id="findingsCard" hidden>
+            <div class="card-head compact">
+              <h2>风险处置记录</h2>
+              <span class="count-chip" id="findingCount">0</span>
+            </div>
+            <ul class="finding-list" id="findingList"></ul>
+          </article>
+        </section>
+
+        <section class="preview-column" aria-labelledby="previewTitle">
+          <div class="section-head preview-head">
+            <div>
+              <p class="eyebrow">03 / ISOLATED VIEW</p>
+              <h2 id="previewTitle">隔离查看器</h2>
+            </div>
+            <div class="mode-switch" role="radiogroup" aria-label="查看模式">
+              <label class="mode-option">
+                <input type="radio" name="viewMode" value="preview" checked>
+                <span>安全模式</span>
+              </label>
+              <label class="mode-option">
+                <input type="radio" name="viewMode" value="export">
+                <span>仅导出</span>
+              </label>
+            </div>
+          </div>
+          <p class="mode-note">切换模式只改变预览，不会重新扫描或修改原始文件。</p>
+
+          <div class="gate-panel" id="gatePanel">
+            <div class="gate-visual" aria-hidden="true">
+              <span class="gate-ring"></span>
+              <span class="gate-glyph">SVG</span>
+            </div>
+            <p class="gate-title" id="gateTitle">等待上传</p>
+            <p class="gate-copy" id="gateCopy">文件会先在独立请求中完成安全检查；检查确认前，画布保持关闭。</p>
+            <button class="button primary gate-retry" id="retryButton" type="button" hidden>重试安全检查</button>
+            <div class="scan-progress" id="scanProgress" hidden>
+              <span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+
+          <div class="preview-panel" id="previewPanel" hidden>
+            <div class="preview-toolbar">
+              <div class="toolbar-group">
+                <button type="button" class="icon-button" id="zoomOut" aria-label="缩小">−</button>
+                <span class="zoom-readout" id="zoomReadout">100%</span>
+                <button type="button" class="icon-button" id="zoomIn" aria-label="放大">+</button>
+              </div>
+              <div class="toolbar-group">
+                <button type="button" class="button ghost small" id="fitView">适应画布</button>
+                <button type="button" class="button ghost small" id="resetPan">复位</button>
+              </div>
+            </div>
+            <div class="preview-stage" id="previewStage">
+              <div class="canvas-label" id="canvasLabel">CONFIRMED CANVAS</div>
+              <iframe
+                id="isolatedFrame"
+                title="清洗后的 SVG 隔离预览"
+                sandbox=""
+                referrerpolicy="no-referrer"
+                loading="eager"></iframe>
+              <div class="stage-empty" id="stageEmpty" hidden>当前画布没有可确认节点</div>
+            </div>
+            <div class="preview-foot">
+              <div>
+                <p class="canvas-title" id="canvasTitle">未载入画布</p>
+                <p class="canvas-meta" id="canvasMeta">检查完成后显示画布尺寸与确认节点数。</p>
+              </div>
+              <span class="isolation-chip">SANDBOXED IFRAME</span>
+            </div>
+          </div>
+
+          <div class="export-only-panel" id="exportOnlyPanel" hidden>
+            <div class="export-art" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+            <p class="gate-title">预览已关闭</p>
+            <p class="gate-copy">当前选择“仅导出”。清洗结果不会写入主页面或创建可视预览，原始文件保持只读。</p>
+            <button class="button primary" id="exportOnlyButton" type="button" disabled>导出已确认文件</button>
+          </div>
+
+          <article class="export-card" id="exportCard" hidden>
+            <div>
+              <p class="eyebrow">04 / EXPORT</p>
+              <h2>已确认副本</h2>
+              <p>导出内容只来自检查完成后的确认节点，不包含已移除的脚本、事件或外部引用。</p>
+            </div>
+            <button class="button accent" id="exportButton" type="button" disabled>导出清洗后的 SVG</button>
+          </article>
+
+          <article class="audit-card" id="auditCard" hidden>
+            <div class="audit-row">
+              <span>请求隔离</span>
+              <strong id="requestId">—</strong>
+            </div>
+            <div class="audit-row">
+              <span>原始 SHA-256</span>
+              <strong class="mono" id="sourceHash">—</strong>
+            </div>
+            <div class="audit-row">
+              <span>清洗 SHA-256</span>
+              <strong class="mono" id="cleanHash">—</strong>
+            </div>
+            <div class="audit-row">
+              <span>重试策略</span>
+              <strong id="retryState">稳定幂等键 · 不重复生效</strong>
+            </div>
+          </article>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>SVG LOCKROOM / LOCAL FIRST</span>
+        <span>外部图片与字体默认不请求</span>
+        <span id="clock">隔离会话</span>
+      </footer>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    <script src="/app.js" defer></script>
+  </body>
+</html>
