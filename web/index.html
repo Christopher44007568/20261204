@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>内容清洗前后差异审阅器</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>内容清洗前后差异审阅器</h1>
+    <div id="version-bar">
+      <span id="version-label"></span>
+      <span id="stale-banner" class="hidden">
+        后台已发布新版本，本地暂存不能作为最终提交
+        <button id="reload-version">放弃暂存并加载新版本</button>
+      </span>
+    </div>
+    <div id="toolbar">
+      <button id="export-btn">导出安全内容</button>
+      <button id="re-review-btn" disabled>再次审阅导出内容</button>
+      <button id="submit-btn">提交最终审阅</button>
+      <button id="cancel-btn">取消审阅</button>
+      <label class="fail-toggle">
+        <input type="checkbox" id="fail-mode"> 样例接口返回失败
+      </label>
+    </div>
+    <div id="message" class="hidden"></div>
+  </header>
+  <main>
+    <aside id="diff-panel">
+      <div id="progress"></div>
+      <div id="filters">
+        <button data-filter="all" class="active">全部</button>
+        <button data-filter="removed-tag">删除的标签</button>
+        <button data-filter="rewritten-attr">重写属性</button>
+        <button data-filter="blocked-link">被拦截链接</button>
+      </div>
+      <ul id="diff-list"></ul>
+    </aside>
+    <section id="tree-panel">
+      <h2>结构树</h2>
+      <div id="tree-view"></div>
+    </section>
+    <section id="preview-panel">
+      <h2>渲染预览</h2>
+      <div id="preview"></div>
+    </section>
+  </main>
+  <script src="js/engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

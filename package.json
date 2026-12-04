@@ -1,0 +1,10 @@
+{
+  "name": "uid5-0013",
+  "private": true,
+  "scripts": {
+    "test": "node tests/engine.test.js && node tests/app.test.js"
+  },
+  "devDependencies": {
+    "jsdom": "^24.0.0"
+  }
+}
