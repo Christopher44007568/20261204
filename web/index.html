@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234f7cff'/%3E%3Cpath d='M9 9h14v4H9zm0 6h14v4H9zm0 6h9v3H9z' fill='white'/%3E%3C/svg%3E" />
+  <title>iframe 插件权限矩阵</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">▦</div>
+      <div class="brand-text">
+        <h1>iframe 插件权限矩阵</h1>
+        <p class="sub">剪贴板 · 下载 · 存储 · 消息 ｜ 默认 / 继承 / 显式覆盖 来源可追溯</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="connStatus" class="conn"><i class="dot"></i><span id="connText">连接中…</span></span>
+      <span id="revBadge" class="rev" title="配置版本 revision">rev –</span>
+      <button id="exportBtn" class="btn primary" type="button">导出配置</button>
+      <label class="btn ghost file-label">导入配置
+        <input id="importFile" type="file" accept="application/json,.json" hidden />
+      </label>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="matrix" role="tab" type="button">权限矩阵</button>
+    <button class="tab" data-tab="reviews" role="tab" type="button">未处理项 <span id="reviewCount" class="count">0</span></button>
+    <button class="tab" data-tab="runtime" role="tab" type="button">iframe 入口演练</button>
+  </nav>
+
+  <main>
+    <section id="tab-matrix" class="tab-panel active" role="tabpanel">
+      <div class="layout">
+        <aside class="plugin-rail" id="pluginRail" aria-label="插件列表"></aside>
+        <section class="matrix-wrap">
+          <div class="host-strip" id="hostStrip"></div>
+          <div class="table-scroll">
+            <table class="matrix" id="matrixTable">
+              <thead>
+                <tr>
+                  <th class="plugin-col">插件</th>
+                  <th data-cap="clipboard">剪贴板</th>
+                  <th data-cap="download">下载</th>
+                  <th data-cap="storage">存储</th>
+                  <th data-cap="message">消息</th>
+                </tr>
+              </thead>
+              <tbody id="matrixBody"></tbody>
+            </table>
+          </div>
+          <div class="legend">
+            <span><i class="swatch allow"></i>允许</span>
+            <span><i class="swatch deny"></i>拒绝/撤回</span>
+            <span><i class="swatch undeclared"></i>未声明（不放行）</span>
+            <span class="legend-sep">来源：</span>
+            <span class="src-tag default">默认</span>
+            <span class="src-tag inherited">继承</span>
+            <span class="src-tag explicit">显式覆盖</span>
+          </div>
+        </section>
+        <aside class="detail" id="detailPanel" aria-label="单元格详情与调用演练"></aside>
+      </div>
+    </section>
+
+    <section id="tab-reviews" class="tab-panel" role="tabpanel">
+      <div class="reviews-layout">
+        <div class="review-list-col">
+          <div class="panel-head">
+            <h2>未处理权限项</h2>
+            <div class="filters">
+              <button class="chip-filter active" data-status="open" type="button">待处理</button>
+              <button class="chip-filter" data-status="all" type="button">全部</button>
+            </div>
+          </div>
+          <div id="reviewList" class="review-list"></div>
+        </div>
+        <div class="review-detail-col">
+          <div id="reviewDetail" class="review-detail empty">
+            <p>选择左侧未处理项，查看来源并可直接定位到矩阵单元格。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-runtime" class="tab-panel" role="tabpanel">
+      <div class="runtime-layout">
+        <div class="iframe-stage">
+          <div class="iframe-bar">
+            <div>
+              <strong id="iframePluginName">未选择插件</strong>
+              <span id="iframeBuild" class="build-tag"></span>
+            </div>
+            <span class="sandbox-tag" title="iframe 以 sandbox=allow-scripts 加载，无同源权限">sandbox="allow-scripts"</span>
+          </div>
+          <iframe id="pluginFrame" title="iframe 插件运行时" sandbox="allow-scripts" src="/plugin.html"></iframe>
+        </div>
+        <aside class="runtime-side">
+          <h3>宿主消息日志</h3>
+          <div id="msgLog" class="log-box"><div class="log-empty">暂无插件消息</div></div>
+          <h3>API 调用轨迹（超时仅重放一次）</h3>
+          <div id="callLog" class="log-box call-log"><div class="log-empty">暂无调用</div></div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <div id="toastHost" class="toast-host" aria-live="polite"></div>
+
+  <div id="reportModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>配置导入结果</h2>
+        <button id="reportClose" class="icon-btn" type="button" aria-label="关闭">✕</button>
+      </div>
+      <div id="reportBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

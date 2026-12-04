@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>iframe 插件运行时</title>
+  <style>
+    :root {
+      --ok: #1a9e57; --ok-bg: #e6f7ee;
+      --no: #d63b4d; --no-bg: #fdecef;
+      --lock: #6b768f; --lock-bg: #eef1f6;
+      --ink: #1f2740; --muted: #6b768f; --line: #dde3ee; --brand: #3a63e6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 16px; font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(160deg, #f7f9ff, #eef2fb); color: var(--ink);
+    }
+    .p-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .p-icon { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+      background: linear-gradient(135deg, #4f7cff, #8a5cff); color: #fff; font-size: 19px; }
+    .p-head h1 { font-size: 16px; margin: 0; }
+    .p-head .meta { font-size: 11.5px; color: var(--muted); font-family: ui-monospace, monospace; margin-top: 2px; }
+    .p-badge { margin-left: auto; font-size: 11px; color: var(--brand); background: #e8eeff;
+      border: 1px solid #c9d6ff; border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
+    .entries { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 560px) { .entries { grid-template-columns: 1fr; } }
+    .entry { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 13px; display: flex; flex-direction: column; gap: 9px; }
+    .entry.locked { background: var(--lock-bg); }
+    .entry.dead { border-color: #f0b7c0; }
+    .e-title { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13.5px; }
+    .e-icon { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-size: 15px; background: #eef2ff; }
+    .e-state { margin-left: auto; font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+    .e-state.allow { color: var(--ok); background: var(--ok-bg); }
+    .e-state.deny { color: var(--no); background: var(--no-bg); }
+    .e-state.undeclared { color: var(--lock); background: var(--lock-bg); }
+    .e-src { font-size: 10.5px; color: var(--muted); }
+    .e-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    button.act {
+      border: none; cursor: pointer; border-radius: 8px; padding: 8px 12px; font-size: 12.5px; font-weight: 700;
+      background: var(--brand); color: #fff; transition: filter .12s, transform .06s;
+    }
+    button.act:hover:not(:disabled) { filter: brightness(1.08); }
+    button.act:active:not(:disabled) { transform: translateY(1px); }
+    button.act.secondary { background: #eef2ff; color: var(--brand); border: 1px solid #c9d6ff; }
+    button.act:disabled { background: #c6cede; color: #f4f6fb; cursor: not-allowed; }
+    input.e-input {
+      flex: 1; min-width: 90px; border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; font-size: 12px;
+      font-family: inherit;
+    }
+    input.e-input:focus { outline: none; border-color: var(--brand); }
+    .e-status { font-size: 11.5px; line-height: 1.55; min-height: 17px; color: var(--muted); word-break: break-word; }
+    .e-status.ok { color: var(--ok); }
+    .e-status.err { color: var(--no); }
+    .e-reason { font-size: 11px; color: var(--no); line-height: 1.5; }
+    .boot { color: var(--muted); font-size: 13px; text-align: center; padding: 40px 10px; }
+  </style>
+</head>
+<body>
+  <div id="boot" class="boot">插件运行时已加载，正在向宿主请求权限配置…</div>
+  <div id="app" hidden>
+    <div class="p-head">
+      <div class="p-icon">🧩</div>
+      <div>
+        <h1 id="pName">插件</h1>
+        <div class="meta" id="pMeta"></div>
+      </div>
+      <span class="p-badge">sandbox iframe</span>
+    </div>
+    <div class="entries" id="entries"></div>
+  </div>
+  <script src="/plugin.js"></script>
+</body>
+</html>
