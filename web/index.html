@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Markdown 安全预览编辑器：白名单渲染、URL 清洗、隔离预览与请求追踪。">
+  <title>Markdown 安全预览编辑器</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="21" height="21"><path d="M12 2.8 19 6v5.2c0 4.4-2.9 8.1-7 10-4.1-1.9-7-5.6-7-10V6l7-3.2Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m8.7 12 2.1 2.1 4.5-4.7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+        </span>
+        <div>
+          <h1>Markdown 安全预览编辑器</h1>
+          <p>白名单渲染 · 原件隔离 · 可核对请求轨迹</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <label class="switch-label" title="停止输入后自动请求 Go 代理">
+          <input id="autoPreview" type="checkbox" checked>
+          <span class="switch" aria-hidden="true"></span>
+          自动预览
+        </label>
+        <button id="refreshBtn" class="btn btn-ghost" type="button">
+          <span class="kbd">⌘↵</span> 重新预览
+        </button>
+        <button id="closeBtn" class="btn btn-danger-soft" type="button">关闭预览</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="samples-panel" aria-label="攻击样例库">
+        <div class="panel-kicker">攻击样例库</div>
+        <p class="muted small">点击载入可核对的 Markdown 样例。预览失败或超时时，可直接在右侧复制请求。</p>
+        <div id="sampleList" class="sample-list" aria-live="polite"></div>
+        <button id="clearBtn" class="btn btn-quiet full" type="button">清空编辑器</button>
+      </aside>
+
+      <section class="editor-pane" aria-labelledby="editorTitle">
+        <div class="pane-head">
+          <div>
+            <span class="panel-kicker">原始内容</span>
+            <h2 id="editorTitle">Markdown 源文</h2>
+          </div>
+          <div id="dirtyState" class="state-pill">未修改</div>
+        </div>
+        <div class="editor-wrap">
+          <div class="editor-gutter" aria-hidden="true"><span>MD</span></div>
+          <textarea id="source" spellcheck="false" aria-label="Markdown 原始内容"
+            placeholder="# 在这里输入 Markdown…&#10;&#10;支持标题、列表、表格和代码围栏。"></textarea>
+        </div>
+        <div class="editor-foot">
+          <span><strong id="charCount">0</strong> 字符</span>
+          <span>正文始终按纯文本保存</span>
+          <span class="shortcut">Ctrl / ⌘ + Enter 预览</span>
+        </div>
+      </section>
+
+      <section class="preview-pane" aria-labelledby="previewTitle">
+        <div class="pane-head preview-head">
+          <div>
+            <span class="panel-kicker">清洗结果</span>
+            <h2 id="previewTitle">隔离预览</h2>
+          </div>
+          <div class="preview-status">
+            <span id="statusDot" class="status-dot idle"></span>
+            <span id="statusText">等待预览</span>
+          </div>
+        </div>
+
+        <nav class="tabs" aria-label="预览视图">
+          <button class="tab active" type="button" data-tab="preview">安全预览</button>
+          <button class="tab" type="button" data-tab="diff">原始 / 清洗差异</button>
+          <button class="tab" type="button" data-tab="trace">请求轨迹 <span id="traceBadge" class="badge">0</span></button>
+        </nav>
+
+        <div id="tab-preview" class="tab-panel active">
+          <div id="previewEmpty" class="empty-state">
+            <div class="empty-icon" aria-hidden="true">⌁</div>
+            <h3>安全预览尚未生成</h3>
+            <p>输入内容或载入左侧样例。Go 代理会返回清洗后的 HTML，再写入无脚本权限的 sandbox iframe。</p>
+          </div>
+          <iframe id="previewFrame" title="清洗后的安全预览" sandbox="allow-same-origin"
+            referrerpolicy="no-referrer" hidden></iframe>
+          <div id="previewClosed" class="closed-state" hidden>
+            <div class="empty-icon" aria-hidden="true">◌</div>
+            <h3>预览已关闭</h3>
+            <p>正文未被修改。重新打开时会使用编辑器中的当前内容。</p>
+            <button id="reopenBtn" class="btn btn-primary" type="button">打开预览</button>
+          </div>
+        </div>
+
+        <div id="tab-diff" class="tab-panel">
+          <div class="diff-toolbar">
+            <div><span class="legend removed"></span> 原件中被移除 / 改写</div>
+            <div><span class="legend added"></span> 清洗结果</div>
+            <span class="muted small">原件不注入 DOM，仅以文本渲染</span>
+          </div>
+          <div class="diff-grid">
+            <div class="diff-column">
+              <div class="diff-title">原始 Markdown <span id="originalMeta"></span></div>
+              <pre id="originalDiff" class="diff-code"></pre>
+            </div>
+            <div class="diff-column">
+              <div class="diff-title">清洗后的 HTML <span id="sanitizedMeta"></span></div>
+              <pre id="sanitizedDiff" class="diff-code"></pre>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-trace" class="tab-panel">
+          <div id="traceEmpty" class="empty-state compact">
+            <h3>还没有请求记录</h3>
+            <p>成功、超时或矛盾响应都会保留在这里，用于定位代理超时。</p>
+          </div>
+          <div id="traceContent" hidden>
+            <div class="metric-grid">
+              <div class="metric"><span>请求编号</span><code id="traceRequestId">—</code></div>
+              <div class="metric"><span>总耗时 / 超时</span><strong id="traceTiming">—</strong></div>
+              <div class="metric"><span>分片复用</span><strong id="traceReuse">—</strong></div>
+              <div class="metric"><span>发现项</span><strong id="traceFindings">—</strong></div>
+            </div>
+            <div id="timeoutCard" class="alert-card" hidden>
+              <strong>请求超时，预览保持不变</strong>
+              <p>下方 cURL 可用于复现同一请求。正文和上一份成功快照均不会被清除。</p>
+            </div>
+            <div id="conflictCard" class="alert-card amber" hidden>
+              <strong>收到相互矛盾的预览结果</strong>
+              <p>两份响应的来源已保留。当前预览使用较新的来源，旧响应仍在下方可核对。</p>
+              <div id="conflictSources" class="conflict-sources"></div>
+            </div>
+            <div class="trace-section">
+              <div class="section-head">
+                <h3>可核对样例</h3>
+                <button id="copyCurlBtn" class="btn btn-quiet small" type="button">复制 cURL</button>
+              </div>
+              <pre id="curlSample" class="trace-code"></pre>
+            </div>
+            <div class="trace-section">
+              <div class="section-head"><h3>分片扫描</h3><span class="muted small">修复后仅变化片段重扫</span></div>
+              <div id="fragmentList" class="fragment-list"></div>
+            </div>
+            <div class="trace-section">
+              <div class="section-head"><h3>请求响应 JSON</h3><button id="downloadTraceBtn" class="btn btn-quiet small" type="button">下载轨迹</button></div>
+              <pre id="traceJson" class="trace-code"></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="findings-bar">
+          <div class="findings-title">
+            <span>清洗发现</span>
+            <span id="findingCount" class="badge muted-badge">0</span>
+          </div>
+          <div id="findingList" class="finding-list">
+            <p class="muted small">预览后在此列出被移除的标签、事件属性和危险 URL。</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="privacy-strip">
+      <span class="lock" aria-hidden="true">◇</span>
+      危险链接与 on* 事件属性在写入预览前清理；关闭预览不会修改正文。代码围栏中的标签仅作为文字显示。
+    </footer>
+  </div>
+  <script src="/app.js" defer></script>
+</body>
+</html>
