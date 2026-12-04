@@ -1,0 +1,16 @@
+{
+  "name": "offline-html-content-reader",
+  "version": "1.0.0",
+  "private": true,
+  "description": "离线 HTML 内容包阅读器：Go 映射网关 + 沙箱隔离宿主 + 可脚本化失败响应服务",
+  "scripts": {
+    "test": "node --test web/tests/*.test.mjs",
+    "test:core": "node --test web/tests/*.test.mjs",
+    "test:go": "go test ./...",
+    "check": "go vet ./... && go test ./... && node --test web/tests/*.test.mjs",
+    "e2e": "bash scripts/run-e2e.sh"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

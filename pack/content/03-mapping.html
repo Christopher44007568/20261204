@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>资源映射 · 边界与隔离</title>
+  <link rel="stylesheet" href="../assets/reader.css">
+</head>
+<body>
+  <article class="page">
+    <div class="kicker">Chapter 03 · Mapping &amp; Boundary</div>
+    <h1>资源映射：内容页只能访问包内映射资源</h1>
+    <p class="lead">内容包不依赖目录约定隐式暴露文件，而是在 <code>pack.json</code> 中显式声明
+      <strong>逻辑路径 → 包内磁盘文件</strong> 的映射。Go 网关只接受映射表中存在的逻辑键，
+      其余一切路径（包括 <code>..</code> 穿越、包外绝对地址、未登记资源）一律失败。</p>
+
+    <figure class="figure">
+      <img src="../assets/diagram.svg" alt="阅读器架构与映射网关示意图" width="720" height="300">
+      <figcaption>图 1：本地内容包 → Go 映射网关 → 宿主 → 沙箱隔离区</figcaption>
+    </figure>
+
+    <h2>映射表示例（本包真实配置）</h2>
+    <table>
+      <thead><tr><th>逻辑资源（页面引用）</th><th>包内实际文件</th><th>访问路由</th></tr></thead>
+      <tbody>
+        <tr><td><code>pages/home.html</code></td><td><code>content/01-home.html</code></td><td><code>/__pack/page/home</code></td></tr>
+        <tr><td><code>pages/quickstart.html</code></td><td><code>content/02-quickstart.html</code></td><td><code>/__pack/page/quickstart</code></td></tr>
+        <tr><td><code>assets/reader.css</code></td><td><code>assets/reader.v1.css</code></td><td><code>/__pack/m/assets/reader.css</code></td></tr>
+        <tr><td><code>assets/diagram.svg</code></td><td><code>assets/diagram.svg</code></td><td><code>/__pack/m/assets/diagram.svg</code></td></tr>
+        <tr><td><code>assets/lab.js</code></td><td><code>assets/lab.js</code></td><td><code>/__pack/m/assets/lab.js</code></td></tr>
+      </tbody>
+    </table>
+    <p>注意 CSS 的逻辑名与磁盘名不同（<code>reader.css</code> 映射到
+      <code>reader.v1.css</code>）：页面始终只引用稳定的逻辑名，换版本只需改映射。</p>
+
+    <h2>三层边界</h2>
+    <div class="card">
+      <h3>① 映射网关（服务端 allowlist）</h3>
+      <p>每个请求先做路径清洗，再查映射表；命中后还要确认目标文件仍在内容包根目录之内。
+        未命中返回结构化失败响应 <code>404 unmapped_resource</code>，并写入网关审计。
+        网关本身不提供任何外部网络代理。</p>
+    </div>
+    <div class="card">
+      <h3>② 沙箱 iframe（浏览器边界）</h3>
+      <p>隔离区标签为 <code>&lt;iframe sandbox="allow-scripts"&gt;</code>：没有
+        <code>allow-same-origin</code>（独立不透明源，碰不到宿主存储）、没有
+        <code>allow-top-navigation</code>（不能改写顶层地址跳出）、没有
+        <code>allow-popups</code>（不能弹窗）、没有 <code>allow-forms</code>。</p>
+    </div>
+    <div class="card">
+      <h3>③ 响应头 CSP（资源读取边界）</h3>
+      <p>网关给 HTML 响应下发
+        <code>default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:;
+        connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'self'</code>，
+        内容页无法 fetch 包外地址、无法加载包外脚本/图片、无法提交表单。</p>
+    </div>
+
+    <h2>跨页导航由宿主控制</h2>
+    <p>网关注入的桥接脚本在捕获阶段拦截所有链接点击：能解析为清单页面的请求以
+      <code>reader:navigate</code> 消息发给宿主，由宿主执行预检、令牌校验、iframe 切换与
+      滚动恢复；外部链接只产生 <code>reader:external</code> 待确认提示。
+      内容页脚本即使尝试自行跳转，也只能到达映射命名空间内的资源，无法绕过网关。</p>
+
+    <h2>失败响应服务</h2>
+    <p>Go 进程内的响应服务可对任意目标注入确定性失败：状态码、原因文本、触发次数、延迟与
+      有序脚本都可通过 <code>/__api/fault/*</code> 配置，并支持重置与重放。
+      这让“缺失资源停在当前页”“迟到结果不一致并列展示”等场景可以重复自动化测试。</p>
+    <p>想亲眼看到拦截效果？前往 <a href="security-lab.html">安全实验台 →</a>，
+      或返回 <a href="quickstart.html">快速开始</a> 复习滚动恢复。外部资料示例：
+      <a href="https://example.com/content-security">内容安全策略说明（外部，需确认）</a></p>
+
+    <nav class="pager">
+      <a href="quickstart.html">← 上一页：快速开始</a>
+      <a class="next" href="security-lab.html">下一页：安全实验台 →</a>
+    </nav>
+  </article>
+</body>
+</html>

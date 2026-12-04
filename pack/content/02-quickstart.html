@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>快速开始 · 目录与滚动记忆</title>
+  <link rel="stylesheet" href="../assets/reader.css">
+</head>
+<body>
+  <article class="page">
+    <div class="kicker">Chapter 02 · Quick Start</div>
+    <h1>快速开始：目录导航与滚动位置恢复</h1>
+    <p class="lead">本页特意写得很长，用于验证“滚动位置记忆”。请在本页向下滚动到某个位置
+      （例如“第 4 节”附近），然后点击左侧目录的其他页面，再通过目录回到本页，
+      阅读位置应当自动恢复。</p>
+
+    <h2 id="s1">1. 启动阅读器</h2>
+    <p>在仓库根目录执行 <code>go run .</code>，Go 服务会在
+      <code>http://127.0.0.1:18106/</code> 启动宿主界面、映射网关与响应服务。
+      启动时读取磁盘上的 <code>pack/</code> 内容包；也可以用 <code>-pack</code>
+      指定另一个内容包目录，用 <code>-addr</code> 改监听地址。</p>
+    <pre><code>go run . -addr 127.0.0.1:18106 -pack ./pack
+# 或构建后运行
+go build -o /tmp/offline-reader .
+/tmp/offline-reader</code></pre>
+
+    <h2 id="s2">2. 认识三个区域</h2>
+    <div class="grid2">
+      <div class="card"><span class="tag info">目录侧栏</span>
+        <p>由 <code>pack.json</code> 的 <code>pages</code> 生成，显示标题、顺序与阅读进度。
+          侧栏自身的滚动位置也会被记住。</p></div>
+      <div class="card"><span class="tag info">隔离阅读区</span>
+        <p>一个带最小权限 <code>sandbox</code> 属性的 iframe，页面通过
+          <code>/__pack/page/{id}</code> 或映射命名空间 <code>/__pack/m/...</code> 载入。</p></div>
+      <div class="card"><span class="tag warn">测试控制台</span>
+        <p>注入失败响应、脚本化迟到结果、查看事件日志与网关审计，供重复测试。</p></div>
+      <div class="card"><span class="tag ok">结果对照区</span>
+        <p>本地映射结果与响应服务迟到结果不一致时，两张卡片并列展示各自原因。</p></div>
+    </div>
+
+    <h2 id="s3">3. 打开一页文档</h2>
+    <p>点击目录项时，宿主并不直接修改 iframe 地址，而是先走一次映射网关预检：
+      资源存在且响应正常，才切换隔离区页面；若预检收到 404/5xx 或网络失败，
+      宿主<strong>保留当前页与当前滚动位置</strong>，并在横幅中给出失败原因。</p>
+    <p>预检通过后，宿主把 iframe 指向该页的映射路由。页面内由网关注入的轻量桥接脚本
+      会把滚动位置 throttled 上报给宿主；宿主按“页面 ID”保存
+      <code>scrollY</code> 与阅读比例。</p>
+
+    <h2 id="s4">4. 滚动恢复的完整链路</h2>
+    <p>当你在本页滚动时，桥接脚本发送 <code>reader:scroll</code> 消息，宿主状态机更新
+      <code>scrollMemory[pageId]</code>。离开本页时该值已在内存中；返回本页并等待
+      iframe 文档载入后，宿主发送 <code>reader:restore-scroll</code>，桥接调用
+      <code>window.scrollTo(0, y)</code>，于是位置精确恢复。</p>
+    <pre><code>// 宿主侧（web/host-core.mjs 中的纯状态机）
+const memory = createScrollMemory();
+memory.set("quickstart", y, max);   // 桥接上报
+memory.get("quickstart");            // 重新打开页面时取回
+// -> { y: 1280, ratio: 0.62 }</code></pre>
+    <div class="note">提示：如果同一页面在未重新加载的情况下被再次打开（例如从“返回目录”卡片
+      重新进入），iframe 保持存活，浏览器原生滚动也在；宿主仍会再发一次恢复消息做双保险。</div>
+
+    <h2 id="s5">5. 返回目录</h2>
+    <p>阅读工具栏的<strong>“返回目录”</strong>会切回目录总览卡片视图。目录总览的滚动位置、
+      侧栏目录的滚动位置，以及每张页面卡片的阅读进度条都会保留。再次点击同一页面卡片，
+      即可从上次位置继续。</p>
+
+    <h2 id="s6">6. 页内跨页链接由宿主控制</h2>
+    <p>页面中所有 <code>&lt;a&gt;</code> 点击都被桥接在捕获阶段拦截：同源映射命名空间内的
+      页面链接被解析回页面 ID 并交给宿主 <code>openPage(id)</code>；外部 http(s) 链接进入
+      确认弹窗；无法识别的协议直接提示并阻止。你可以在
+      <a href="mapping.html">资源映射与边界</a> 一页看到完整的路由规则。</p>
+
+    <h2 id="s7">7. 外部链接确认</h2>
+    <p>点击 <a href="https://example.com/quickstart-external">本页外部链接示例</a>
+      试试：隔离区不会导航，宿主弹出确认框并显示完整 URL。选择“取消”则留在当前页；
+      选择“确认打开”后由宿主顶层在新标签页打开，外部站点永远不进入隔离区。</p>
+
+    <h2 id="s8">8. 失败响应与重复测试</h2>
+    <p>测试控制台可以把任意映射目标（某页文档、某个资源、某个迟到结果）设置为返回
+      指定状态码与原因的失败响应，支持 <code>times</code> 次数与 <code>delayMs</code>
+      延迟，并可把脚本重置/重放。这样每一轮自动化测试都得到相同的失败序列。</p>
+    <ul>
+      <li>注入 <code>page:quickstart → 503</code>：点击本页目录项应停在原页并显示原因。</li>
+      <li>注入 <code>page:missing → 404</code> 或直接点击“缺失映射夹具”：验证缺失资源停留。</li>
+      <li>脚本化 <code>late:late → unavailable</code>：验证迟到结果并列对照。</li>
+    </ul>
+
+    <h2 id="s9">9. 存储与崩溃隔离</h2>
+    <p>隔离 iframe 不带 <code>allow-same-origin</code>，因此内容页拥有不透明源，
+      无法访问宿主源下的 <code>localStorage</code>、IndexedDB 或 Cookie。宿主只在自己的源下
+      保存阅读偏好，且所有写入都有 try/catch 保护。内容页抛异常或“崩溃”只会上报事件，
+      不会污染宿主存储。请到 <a href="security-lab.html">安全实验台</a> 亲手触发。</p>
+
+    <h2 id="s10">10. 小结</h2>
+    <p>你已经了解：目录由宿主生成、页面经映射网关访问、滚动位置按页记忆、外部链接先确认、
+      失败与缺失时停在当前页、迟到不一致结果并列展示。下一节看映射与边界的实现细节，
+      或直接进入安全实验台。</p>
+
+    <nav class="pager">
+      <a href="home.html">← 上一页：首页</a>
+      <a class="next" href="mapping.html">下一页：资源映射与边界 →</a>
+    </nav>
+  </article>
+</body>
+</html>

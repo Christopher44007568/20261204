@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>首页 · 离线阅读手册</title>
+  <link rel="stylesheet" href="../assets/reader.css">
+</head>
+<body>
+  <article class="page">
+    <div class="kicker">Offline Content Pack · v1.2.0</div>
+    <h1>离线 HTML 内容包阅读器</h1>
+    <p class="lead">这是一个装在本地内容包里的多页文档。所有页面、样式、脚本与图片都由
+      <code>pack.json</code> 中的映射表声明，阅读器通过 Go 映射网关访问，并在
+      <strong>沙箱隔离区</strong>中展示。内容页无法跳出边界，也无法读取包外资源。</p>
+
+    <div class="card">
+      <h2>本包目录</h2>
+      <table>
+        <thead><tr><th>页面</th><th>内容要点</th><th>验证点</th></tr></thead>
+        <tbody>
+          <tr><td><a href="quickstart.html">快速开始</a></td><td>目录导航、滚动位置记忆、返回目录</td><td>滚动恢复</td></tr>
+          <tr><td><a href="mapping.html">资源映射与边界</a></td><td>映射表、网关 allowlist、CSP 与沙箱</td><td>包外读取阻断</td></tr>
+          <tr><td><a href="security-lab.html">安全实验台</a></td><td>跳出顶层、越界 fetch、存储污染、崩溃</td><td>边界阻止 / 存储隔离</td></tr>
+          <tr><td><a href="late-result.html">迟到结果对照</a></td><td>两处结果不一致时并列展示原因</td><td>迟到结果 / 并列展示</td></tr>
+          <tr><td><a href="missing.html">缺失映射夹具</a></td><td>映射目标文件不存在</td><td>停在当前页</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>阅读方式</h2>
+    <p>左侧（或顶部）的<strong>目录</strong>由宿主根据清单生成；点击目录项后，宿主先通过映射网关
+      预检页面资源，再把映射后的页面放进隔离 iframe。页面内部的跨页链接不会直接让 iframe 跳转，
+      而是把目标交给宿主，由宿主统一控制导航、令牌与滚动恢复。</p>
+    <p>页面里的外部链接（例如下面这条示例）<strong>不会</strong>在隔离区内打开，也不会直接跳转：
+      点击后宿主只生成一个“待确认”提示，只有你在弹窗中确认，宿主才会在新标签页打开它。</p>
+    <p>外部链接示例：<a href="https://example.com/offline-reader-handbook">https://example.com/offline-reader-handbook</a></p>
+
+    <div class="note safe">
+      <strong>离线承诺：</strong>阅读全程不访问外部网络。Go 响应服务只监听回环地址，
+      故障响应可以被脚本化重复触发，方便反复测试缺失资源、失败响应与迟到结果。
+    </div>
+
+    <h2>为什么需要隔离区</h2>
+    <p>内容包可能来自不可信来源。隔离区使用 <code>sandbox="allow-scripts"</code>
+      （不授予 <code>allow-same-origin</code>、<code>allow-top-navigation</code>、
+      <code>allow-popups</code>），内容页获得独立的不透明源：它读不到宿主的
+      <code>localStorage</code>，不能改写顶层地址，也不能弹窗。即使内容页脚本崩溃，
+      宿主存储与宿主状态机都不会被污染。</p>
+
+    <h2>重复测试入口</h2>
+    <p>宿主右上角的<strong>测试控制台</strong>可以注入失败响应（指定目标、状态码、原因、次数与延迟）、
+      回放脚本，并查看网关拒绝审计与宿主事件日志。命令行也可以直接调用
+      <code>/__api/fault/*</code> 与 <code>/__api/audit</code>。</p>
+
+    <p class="muted">继续阅读请从 <a href="quickstart.html">快速开始 →</a> 进入；
+      也可以使用左侧目录直接跳转。</p>
+
+    <nav class="pager">
+      <span class="muted">首页（当前）</span>
+      <a class="next" href="quickstart.html">下一页：快速开始 →</a>
+    </nav>
+  </article>
+</body>
+</html>

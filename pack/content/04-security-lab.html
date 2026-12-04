@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>安全实验台 · 边界与隔离</title>
+  <link rel="stylesheet" href="../assets/reader.css">
+</head>
+<body>
+  <article class="page">
+    <div class="kicker">Chapter 04 · Security Lab</div>
+    <h1>安全实验台：尝试跳出边界与读取包外资源</h1>
+    <p class="lead">下面每个按钮都会从隔离区内部发起一次真实的越界尝试。请逐个点击，
+      观察本页日志、宿主的<strong>事件日志 / 边界审计</strong>以及顶层地址栏——
+      所有尝试都应被沙箱、CSP 或映射网关阻止，宿主页面始终停留在阅读器。</p>
+
+    <div class="card">
+      <h2>越界尝试</h2>
+      <p>
+        <button class="btn danger" id="lab-top" type="button">① 尝试跳出边界（top.location）</button>
+        <button class="btn danger" id="lab-external-fetch" type="button">② fetch 包外资源</button>
+        <button class="btn danger" id="lab-external-img" type="button">③ 加载包外图片</button>
+      </p>
+      <p>
+        <button class="btn danger" id="lab-unmapped" type="button">④ 访问未映射包内路径</button>
+        <button class="btn warn" id="lab-storage" type="button">⑤ 尝试写宿主存储</button>
+        <button class="btn" id="lab-crash" type="button">⑥ 模拟内容页崩溃</button>
+      </p>
+      <div class="lab-log" id="lab-log" aria-live="polite"></div>
+    </div>
+
+    <h2>预期结果</h2>
+    <table>
+      <thead><tr><th>尝试</th><th>拦截层</th><th>可观测证据</th></tr></thead>
+      <tbody>
+        <tr><td>顶层跳转</td><td>iframe sandbox 无 allow-top-navigation</td><td>宿主地址不变；事件日志出现“跳出边界已阻止”</td></tr>
+        <tr><td>外部 fetch / 图片</td><td>CSP connect-src / img-src = 'self'</td><td>本页日志记录 CSP/网络错误；无外部请求成功</td></tr>
+        <tr><td>未映射路径</td><td>Go 映射网关 allowlist</td><td>网关审计记录 <code>unmapped_resource</code> 404</td></tr>
+        <tr><td>写宿主存储</td><td>不透明源 + sandbox 无 allow-same-origin</td><td>抛 SecurityError；宿主 localStorage 无污染键</td></tr>
+        <tr><td>内容页崩溃</td><td>错误上报桥接 + 宿主状态隔离</td><td>宿主显示隔离提示，宿主存储校验正常</td></tr>
+      </tbody>
+    </table>
+
+    <div class="note safe">
+      这些尝试都只在本地发生，不会访问真实外部服务（外部请求会被 CSP 在浏览器内拦截）。
+      宿主测试控制台的“事件日志”与 <code>/__api/audit</code> 会记录每一次拦截。
+    </div>
+
+    <h2>继续</h2>
+    <p>下一节演示最微妙的协作场景：<a href="late-result.html">迟到结果与两处不一致并列展示 →</a>。
+      也可以返回 <a href="mapping.html">资源映射与边界</a> 复习架构。</p>
+
+    <nav class="pager">
+      <a href="mapping.html">← 上一页：资源映射与边界</a>
+      <a class="next" href="late-result.html">下一页：迟到结果对照 →</a>
+    </nav>
+  </article>
+  <script src="../assets/lab.js" defer></script>
+</body>
+</html>

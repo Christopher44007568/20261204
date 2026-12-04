@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>迟到结果 · 并列展示</title>
+  <link rel="stylesheet" href="../assets/reader.css">
+</head>
+<body>
+  <article class="page">
+    <div class="kicker">Chapter 05 · Late Results</div>
+    <h1>迟到结果：两处结果不一致时并列展示原因</h1>
+    <p class="lead">打开本页时，宿主会立即拿到<strong>本地映射结果</strong>（清单映射是否命中、
+      目标文件指纹与原因）；随后 Go 响应服务的<strong>复核结果</strong>会延迟到达。
+      正常情况下两处结论一致；当响应服务被脚本化为失败/不一致时，宿主不会用迟到结果覆盖
+      本地结论，也不会二选一，而是在对照区把<strong>两处结果与各自原因并列展示</strong>。</p>
+
+    <div class="card">
+      <h2>触发一次确定性的不一致</h2>
+      <p>点击下面的按钮，内容页会请宿主为当前页面武装一条一次性的迟到失败脚本
+        （延迟约 1.2 秒，响应服务返回 <code>unavailable</code> 与原因），然后重新请求迟到结果。
+        请观察宿主阅读区下方的“结果对照”面板：左侧是本地映射结果，右侧是迟到结果。</p>
+      <p>
+        <button class="btn" id="lab-late-demo" type="button">▶ 运行迟到不一致对照演示</button>
+      </p>
+      <div class="lab-log" id="lab-log" aria-live="polite"></div>
+    </div>
+
+    <h2>状态机规则（宿主 <code>host-core.mjs</code>）</h2>
+    <ol>
+      <li>每次打开页面生成一个导航纪元（epoch）；本地结果立即写入对照卡。</li>
+      <li>迟到结果返回时先校验 epoch：若用户已切到别的页面，该结果判定为
+        <code>stale</code> 并丢弃，只写事件日志，绝不能覆盖当前页对照。</li>
+      <li>epoch 匹配时合并两处结果：状态一致 → <code>agreed</code>；
+        状态/结论不一致 → <code>conflict</code>，渲染两张并列卡片与各自原因、来源、时间与延迟。</li>
+      <li>并列展示后阅读器仍停留在当前页；是否采信由人判断，宿主不自动改导航、不改映射。</li>
+    </ol>
+
+    <h2>手动重复测试（测试控制台 / curl）</h2>
+    <pre><code># 武装“当前 late 结果不一致”的一次性脚本
+curl -s -X POST http://127.0.0.1:18106/__api/fault/demo-late-mismatch \
+  -H 'Content-Type: application/json' -d '{"page":"late","delayMs":1200}'
+
+# 查看故障配置与审计
+curl -s http://127.0.0.1:18106/__api/fault
+curl -s http://127.0.0.1:18106/__api/audit
+
+# 重置全部故障脚本
+curl -s -X POST http://127.0.0.1:18106/__api/fault/reset</code></pre>
+
+    <h2>迟到但已切换页面</h2>
+    <p>想验证丢弃逻辑：在测试控制台把 <code>late:late</code> 的延迟设为 3000ms 并应用失败脚本，
+      打开本页后立刻点击目录中的“首页”。3 秒后迟到结果到达，宿主会在事件日志记录
+      “迟到结果属于已切换页面，已丢弃”，首页对照区保持两处一致。</p>
+
+    <p>至此本手册的全部能力都已介绍。回到 <a href="home.html">首页</a> 或打开
+      <a href="security-lab.html">安全实验台</a> 再试一次越界拦截。</p>
+
+    <nav class="pager">
+      <a href="security-lab.html">← 上一页：安全实验台</a>
+      <a class="next" href="home.html">回到首页 →</a>
+    </nav>
+  </article>
+  <script src="../assets/lab.js" defer></script>
+</body>
+</html>

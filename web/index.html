@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>离线 HTML 内容包阅读器</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d4ed8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z'/%3E%3Cpath d='M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/__host/host.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        </span>
+        <div class="brand-text">
+          <h1>离线内容包阅读器</h1>
+          <p class="pack-meta" id="packMeta">正在加载本地内容包清单…</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="env-pill" id="envPill" title="Go 响应服务仅监听回环地址">Go 响应服务 · 离线回环</span>
+        <button class="btn ghost" id="toggleConsoleBtn" type="button" aria-expanded="false">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6L4.6 17.6A2 2 0 0 0 6.4 21h11.2a2 2 0 0 0 1.8-3.4L14 9V3"/><path d="M7.5 15h9"/></svg>
+          测试控制台
+        </button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar" id="sidebar" aria-label="目录导航">
+        <div class="sidebar-head">
+          <h2>目录</h2>
+          <span class="count" id="tocCount">0</span>
+        </div>
+        <nav class="toc-nav" id="tocList" aria-label="内容包页面"></nav>
+        <div class="sidebar-foot">
+          <div class="isolation-note">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            隔离沙箱<br>仅访问包内映射资源
+          </div>
+        </div>
+      </aside>
+
+      <main class="stage" id="stage">
+        <div class="reader-toolbar" id="readerToolbar" hidden>
+          <button class="btn ghost" id="backToTocBtn" type="button">← 返回目录</button>
+          <button class="btn ghost small" id="prevPageBtn" type="button">‹ 上一页</button>
+          <div class="page-title" id="pageTitle">—</div>
+          <button class="btn ghost small" id="nextPageBtn" type="button">下一页 ›</button>
+          <span class="toolbar-sep"></span>
+          <button class="btn accent" id="lateDemoBtn" type="button">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            迟到不一致演示
+          </button>
+          <span class="result-badge" id="resultBadge" data-state="idle">结果未对照</span>
+        </div>
+
+        <div class="notice" id="noticeBanner" hidden role="alert" data-kind="error">
+          <span class="notice-icon" id="noticeIcon" aria-hidden="true">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          </span>
+          <div class="notice-body">
+            <strong id="noticeTitle">无法加载页面</strong>
+            <p id="noticeText"></p>
+          </div>
+          <button class="notice-close" id="noticeCloseBtn" type="button" aria-label="关闭提示">×</button>
+        </div>
+
+        <section class="toc-landing" id="tocLanding">
+          <div class="landing-hero">
+            <div>
+              <h2 id="landingTitle">内容包目录</h2>
+              <p id="landingDesc"></p>
+            </div>
+            <div class="landing-actions">
+              <button class="btn primary" id="startReadingBtn" type="button">
+                <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>
+                开始阅读
+              </button>
+              <button class="btn ghost" id="landingConsoleBtn" type="button">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6L4.6 17.6A2 2 0 0 0 6.4 21h11.2a2 2 0 0 0 1.8-3.4L14 9V3"/><path d="M7.5 15h9"/></svg>
+                测试控制台
+              </button>
+            </div>
+          </div>
+          <div class="page-cards" id="pageCards"></div>
+        </section>
+
+        <section class="reader-view" id="readerView" hidden>
+          <div class="frame-wrap" id="frameWrap">
+            <div class="frame-loading" id="frameLoading">
+              <div class="spinner" aria-hidden="true"></div>
+              <p>正在通过映射资源加载隔离页面…</p>
+            </div>
+            <iframe id="readerFrame" title="内容包隔离阅读区"
+                    sandbox="allow-scripts"
+                    referrerpolicy="no-referrer"></iframe>
+          </div>
+
+          <section class="compare" id="resultCompare" data-state="idle" aria-live="polite">
+            <header class="compare-head">
+              <h2>结果对照 <span class="compare-sub">本地映射结果 × Go 响应服务迟到结果</span></h2>
+              <span class="compare-badge" id="compareBadge" data-state="idle">等待结果</span>
+            </header>
+            <div class="compare-grid">
+              <article class="result-card local" data-result-card="local">
+                <header>
+                  <span class="dot local-dot" aria-hidden="true"></span>
+                  <h3>本地映射结果</h3>
+                  <span class="status-pill" id="localStatus" data-status="pending">等待</span>
+                </header>
+                <p class="reason" id="localReason">打开页面后，由 pack.json 映射立即生成…</p>
+                <dl class="meta" id="localMeta"></dl>
+              </article>
+              <article class="result-card late" data-result-card="late">
+                <header>
+                  <span class="dot late-dot" aria-hidden="true"></span>
+                  <h3>响应服务结果（迟到）</h3>
+                  <span class="status-pill" id="lateStatus" data-status="pending">等待</span>
+                </header>
+                <p class="reason" id="lateReason">Go 响应服务复核将在延迟后到达…</p>
+                <dl class="meta" id="lateMeta"></dl>
+              </article>
+            </div>
+            <p class="compare-verdict-text" id="compareVerdict"></p>
+          </section>
+        </section>
+
+        <section class="console" id="testConsole" hidden aria-label="测试控制台">
+          <div class="console-head">
+            <h2>
+              <svg class="ico" style="vertical-align:-3px;margin-right:6px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6L4.6 17.6A2 2 0 0 0 6.4 21h11.2a2 2 0 0 0 1.8-3.4L14 9V3"/><path d="M7.5 15h9"/></svg>
+              测试控制台 · Go 响应服务
+            </h2>
+            <div class="console-tabs" role="tablist">
+              <button class="tab active" data-tab="fault" type="button" role="tab">故障注入</button>
+              <button class="tab" data-tab="events" type="button" role="tab">宿主事件</button>
+              <button class="tab" data-tab="audit" type="button" role="tab">网关审计</button>
+              <button class="console-close" id="consoleCloseBtn" type="button" aria-label="收起控制台">收起 ×</button>
+            </div>
+          </div>
+          <div class="console-body">
+            <div class="tab-pane" data-pane="fault">
+              <div class="fault-form">
+                <label class="field">目标
+                  <select id="faultTargetSelect">
+                    <option value="page:__CURRENT__">当前页文档（page:&lt;当前&gt;）</option>
+                    <option value="late:__CURRENT__">当前页迟到结果（late:&lt;当前&gt;）</option>
+                    <option value="*">全部映射请求（*）</option>
+                    <option value="custom">自定义 target…</option>
+                  </select>
+                  <input id="faultTargetCustom" class="custom-target" type="text" placeholder="例如 page:quickstart 或 logical:assets/reader.css" hidden>
+                </label>
+                <label class="field">状态码
+                  <input id="faultStatus" type="number" value="503" min="400" max="599">
+                </label>
+                <label class="field">次数
+                  <input id="faultTimes" type="number" value="1" min="0" step="1" title="0 表示无限触发">
+                </label>
+                <label class="field">延迟(ms)
+                  <input id="faultDelay" type="number" value="0" min="0" step="100">
+                </label>
+                <label class="field wide">原因文本
+                  <input id="faultReason" type="text" placeholder="例如：模拟网关 503，便于重复测试">
+                </label>
+                <div class="fault-actions wide">
+                  <button class="btn danger" id="applyFaultBtn" type="button">应用故障</button>
+                  <button class="btn ghost" id="replayFaultBtn" type="button">重放脚本</button>
+                  <button class="btn ghost" id="resetFaultBtn" type="button">重置</button>
+                  <button class="btn accent" id="demoMismatchBtn" type="button">一键：迟到不一致</button>
+                  <button class="btn ghost small" id="refreshFaultBtn" type="button">刷新配置</button>
+                </div>
+              </div>
+              <div class="fault-quick">
+                <button class="btn ghost small" data-quick="page:__CURRENT__:404:1:0" type="button">当前页文档 → 404（缺失）</button>
+                <button class="btn ghost small" data-quick="page:__CURRENT__:503:1:0" type="button">当前页文档 → 503</button>
+                <button class="btn ghost small" data-quick="late:__CURRENT__:503:1:3000" type="button">当前页迟到 → 503（延迟 3s，测迟到丢弃）</button>
+              </div>
+              <div class="fault-config">
+                <h3>已武装规则</h3>
+                <ul class="rule-list" id="faultRuleList"><li class="muted">无</li></ul>
+              </div>
+            </div>
+            <div class="tab-pane" data-pane="events" hidden>
+              <div class="log-toolbar">
+                <span id="eventCount">0 条</span>
+                <span class="log-hint">宿主状态机事件（导航/确认/迟到对照/隔离）</span>
+                <span class="spacer"></span>
+                <button class="btn ghost small" id="refreshEventsBtn" type="button">刷新</button>
+                <button class="btn ghost small" id="clearEventsBtn" type="button">清空</button>
+              </div>
+              <ul class="event-log" id="eventLog"></ul>
+            </div>
+            <div class="tab-pane" data-pane="audit" hidden>
+              <div class="log-toolbar">
+                <span id="auditCount">0 条</span>
+                <span class="log-hint">Go 响应服务 / 映射网关审计（拒绝、故障、迟到结论）</span>
+                <span class="spacer"></span>
+                <button class="btn ghost small" id="auditAutoBtn" type="button">自动刷新：开</button>
+                <button class="btn ghost small" id="refreshAuditBtn" type="button">刷新</button>
+              </div>
+              <ul class="audit-log" id="auditLog"></ul>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="extModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="extModalTitle">
+      <div class="modal-icon" aria-hidden="true">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg>
+      </div>
+      <h2 id="extModalTitle">打开外部链接前需要确认</h2>
+      <p>该链接指向<strong>离线内容包边界之外</strong>。阅读器不会在隔离区中打开它，
+        也不会自动跳转；只有你确认后，宿主才会在新标签页打开。</p>
+      <div class="ext-url" id="extUrl" data-testid="ext-url"></div>
+      <p class="ext-text muted" id="extText"></p>
+      <div class="modal-actions">
+        <button class="btn ghost" id="extCancelBtn" type="button">取消 · 留在当前页</button>
+        <button class="btn primary" id="extConfirmBtn" type="button">确认打开</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden role="status"></div>
+  <div class="sr-only" id="liveRegion" aria-live="polite"></div>
+  <script type="module" src="/__host/host.js"></script>
+</body>
+</html>

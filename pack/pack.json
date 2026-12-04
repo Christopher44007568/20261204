@@ -1,0 +1,62 @@
+{
+  "schema": "offline-pack/v1",
+  "id": "reader-handbook",
+  "title": "离线阅读器示例内容包 · 安全阅读手册",
+  "version": "1.2.0",
+  "description": "多页离线 HTML 文档；所有页面与资源都通过 manifest 映射访问。",
+  "startPage": "home",
+  "pages": [
+    {
+      "id": "home",
+      "title": "首页 · 离线阅读手册",
+      "logical": "pages/home.html",
+      "file": "content/01-home.html",
+      "order": 10
+    },
+    {
+      "id": "quickstart",
+      "title": "快速开始 · 目录与滚动记忆",
+      "logical": "pages/quickstart.html",
+      "file": "content/02-quickstart.html",
+      "order": 20
+    },
+    {
+      "id": "mapping",
+      "title": "资源映射 · 边界与隔离",
+      "logical": "pages/mapping.html",
+      "file": "content/03-mapping.html",
+      "order": 30
+    },
+    {
+      "id": "security",
+      "title": "安全实验 · 跳出与越界读取",
+      "logical": "pages/security-lab.html",
+      "file": "content/04-security-lab.html",
+      "order": 40
+    },
+    {
+      "id": "late",
+      "title": "迟到结果 · 两处不一致并列展示",
+      "logical": "pages/late-result.html",
+      "file": "content/05-late-result.html",
+      "order": 50
+    },
+    {
+      "id": "missing",
+      "title": "测试夹具 · 缺失映射资源",
+      "logical": "pages/missing.html",
+      "file": "content/99-missing-target.html",
+      "order": 90,
+      "fixture": "missing-target"
+    }
+  ],
+  "assets": {
+    "assets/reader.css": "assets/reader.v1.css",
+    "assets/diagram.svg": "assets/diagram.svg",
+    "assets/lab.js": "assets/lab.js"
+  },
+  "externalLinks": [
+    { "page": "home", "href": "https://example.com/offline-reader-handbook", "label": "外部参考：离线阅读规范（示例）" },
+    { "page": "mapping", "href": "https://example.com/content-security", "label": "外部参考：内容安全策略（示例）" }
+  ]
+}

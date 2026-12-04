@@ -1,0 +1,6 @@
+/reader-server
+/reader-e2e-server
+/test-results/
+/node_modules/
+*.log
+.DS_Store
