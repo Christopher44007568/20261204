@@ -1,0 +1,14 @@
+{
+  "name": "url-redirect-policy-validator",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "URL 跳转策略验证器：规范化、规则匹配、命中顺序、增量重算、导入冲突确认与 Go 请求代理联调",
+  "scripts": {
+    "test": "node --test test/*.test.mjs && go test ./...",
+    "test:js": "node --test test/*.test.mjs",
+    "test:go": "go test ./...",
+    "start": "go run ./server",
+    "serve": "go run ./server"
+  }
+}
