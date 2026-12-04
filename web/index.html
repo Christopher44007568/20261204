@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233556e0'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='13' font-weight='bold' fill='white' text-anchor='middle'%3EMD%3C/text%3E%3C/svg%3E">
+  <title>HTML → Markdown 安全转换器</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">MD</span>
+      <div>
+        <h1>HTML → Markdown 安全转换器</h1>
+        <p class="tagline">先移除危险节点与不可见跟踪内容并逐条记录原因，再映射标题、列表、表格、链接与代码块；预览与 Markdown 源码同源。</p>
+      </div>
+    </div>
+    <div class="engine-badge" id="engine-badge" data-testid="engine-badge">Go 接口桩 · 探测中…</div>
+  </header>
+
+  <main class="layout">
+    <section class="toolbar card" aria-label="示例与操作">
+      <div class="sample-group" role="group" aria-label="载入示例数据">
+        <span class="toolbar-label">示例：</span>
+        <button type="button" class="btn btn-ghost" data-sample="article" data-testid="sample-article">新闻文章</button>
+        <button type="button" class="btn btn-ghost" data-sample="boundary" data-testid="sample-boundary">安全边界陷阱全集</button>
+        <button type="button" class="btn btn-ghost" data-sample="escape" data-testid="sample-escape">转义幂等用例</button>
+        <button type="button" class="btn btn-ghost" id="clear-btn" data-testid="clear-btn">清空</button>
+      </div>
+      <div class="action-group">
+        <button type="button" class="btn btn-primary" id="convert-btn" data-testid="convert-btn">安全转换</button>
+        <button type="button" class="btn btn-danger" id="cancel-btn" data-testid="cancel-btn" hidden>取消转换</button>
+        <button type="button" class="btn btn-secondary" id="restore-btn" data-testid="restore-btn" disabled>恢复转换前 HTML</button>
+      </div>
+    </section>
+
+    <div class="statusbar" aria-live="polite">
+      <span id="status-text" class="status-text" data-testid="status-text">就绪：编辑或载入 HTML 后点击「安全转换」。</span>
+      <span id="consistency-badge" class="badge badge-muted" data-testid="consistency-badge">预览一致性：未转换</span>
+    </div>
+
+    <div class="panes">
+      <section class="card pane pane-input">
+        <div class="pane-head">
+          <h2>HTML 输入</h2>
+          <div class="pane-meta">
+            <span id="char-count" data-testid="char-count">0 字符</span>
+            <span id="selection-info" class="selection-info" data-testid="selection-info">未选择文本</span>
+          </div>
+        </div>
+        <textarea id="html-input" data-testid="html-input" class="code-editor" spellcheck="false"
+          aria-label="待转换的 HTML 源码"></textarea>
+        <p class="pane-hint">转换前会暂存当前光标/选区；Go 接口桩请求与渲染不会改变本输入框的选择。取消转换将恢复转换前的原始 HTML。</p>
+      </section>
+
+      <div class="output-col">
+        <section class="card pane">
+          <div class="pane-head">
+            <h2>Markdown 源码</h2>
+            <div class="pane-meta">
+              <span id="md-stats" class="chip-row" data-testid="md-stats"></span>
+              <button type="button" class="btn btn-mini" id="copy-md-btn" data-testid="copy-md-btn">复制</button>
+              <button type="button" class="btn btn-mini" id="download-md-btn" data-testid="download-md-btn">下载 .md</button>
+            </div>
+          </div>
+          <textarea id="md-source" data-testid="md-source" class="code-editor md-editor" readonly spellcheck="false"
+            aria-label="转换得到的 Markdown 源码" placeholder="转换结果将显示在这里…"></textarea>
+        </section>
+
+        <section class="card pane">
+          <div class="pane-head">
+            <h2>转换预览</h2>
+            <div class="pane-meta">
+              <span class="pane-hint-inline">由上方 Markdown 源码直接渲染</span>
+            </div>
+          </div>
+          <div id="preview" data-testid="preview" class="markdown-body preview-body" aria-label="Markdown 预览">
+            <p class="placeholder">预览将与 Markdown 源码在同一次成功转换后共同更新。</p>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section class="card report-card" aria-label="节点处置清单">
+      <div class="pane-head">
+        <h2>节点处置清单 <span id="dropped-count" class="count-pill" data-testid="dropped-count">0</span></h2>
+        <div class="pane-meta">
+          <div class="filter-group" role="group" aria-label="筛选处置记录">
+            <button type="button" class="btn btn-mini filter-btn is-active" data-filter="all">全部</button>
+            <button type="button" class="btn btn-mini filter-btn" data-filter="dangerous">危险</button>
+            <button type="button" class="btn btn-mini filter-btn" data-filter="tracking">跟踪/不可见</button>
+            <button type="button" class="btn btn-mini filter-btn" data-filter="sanitized">属性净化</button>
+          </div>
+          <button type="button" class="btn btn-mini" id="export-report-btn" data-testid="export-report-btn">导出原因 JSON</button>
+        </div>
+      </div>
+      <ul id="dropped-list" class="dropped-list" data-testid="dropped-list">
+        <li class="empty-row">尚无处置记录。转换后，每个被移除的节点与被净化的属性都会在这里列出原因、标签与定位路径。</li>
+      </ul>
+    </section>
+
+    <footer class="footer">
+      <p>管线：<code>解析 HTML</code> → <code>移除危险节点 / 不可见跟踪内容（记录原因）</code> →
+        <code>映射标题 · 列表 · 表格 · 链接 · 代码块</code> → <code>同源预览语义校验</code>。
+        转换引擎由 Go 标准库实现并通过 <code>go test</code>；前端为原生 ES Module。</p>
+    </footer>
+  </main>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

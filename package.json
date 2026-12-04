@@ -1,0 +1,19 @@
+{
+  "name": "html2md-safe-converter",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "HTML 转 Markdown 安全转换器（Go 接口桩 + 原生 ES Module 前端）",
+  "scripts": {
+    "test": "node --test 'test/**/*.test.js'",
+    "check:js": "node --check web/js/converter.js && node --check web/js/app.js",
+    "build:go": "go build -o artifacts/h2m-server .",
+    "serve": "go run .",
+    "e2e:api": "node scripts/e2e-api.mjs",
+    "e2e:ui": "node scripts/ui-e2e.mjs",
+    "check": "npm run check:js && npm test && go vet ./... && go test ./... -count=1"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2"
+  }
+}

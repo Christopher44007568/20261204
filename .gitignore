@@ -1,0 +1,8 @@
+node_modules/
+*.out
+/h2m-server
+/server
+/artifacts/h2m-server
+/artifacts/h2m-e2e-server
+/artifacts/screenshots/
+/tmp/
