@@ -1,0 +1,14 @@
+[
+  {
+    "id": "handbook/alpha",
+    "path": "/sources/handbook/alpha/index.html",
+    "title": "产品手册",
+    "versions": ["v1", "v2", "v3"]
+  },
+  {
+    "id": "handbook/beta",
+    "path": "/sources/handbook/beta/index.html",
+    "title": "产品手册",
+    "versions": ["v1"]
+  }
+]

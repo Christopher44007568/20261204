@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>本地网页摘录标注器</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1>本地网页摘录标注器</h1>
+    <p class="subtitle">隔离页面选文本 · 上下文重定位 · 失效保留 · 安全导出</p>
+  </header>
+
+  <section class="toolbar" aria-label="目标与导出">
+    <label>来源页面
+      <select id="sourceSelect" data-testid="source-select"></select>
+    </label>
+    <label>版本
+      <select id="versionSelect" data-testid="version-select"></select>
+    </label>
+    <button type="button" id="reloadFrameBtn" data-testid="reload-frame">重新加载页面</button>
+    <span class="spacer"></span>
+    <button type="button" id="exportJsonBtn" data-testid="export-json">导出安全 JSON</button>
+    <button type="button" id="exportTxtBtn" data-testid="export-txt">导出纯文本</button>
+  </section>
+
+  <main class="layout">
+    <section class="frame-pane">
+      <h2>隔离页面（沙箱 iframe，页面脚本无法访问本应用）</h2>
+      <iframe id="frame" title="被标注的来源页面"
+              sandbox="allow-scripts"
+              referrerpolicy="no-referrer"></iframe>
+      <div id="selectionToolbar" class="selection-toolbar" style="display:none">
+        <input type="text" id="saveNoteInput" placeholder="可选：为这条摘录添加笔记"
+               data-testid="note-input">
+        <button type="button" id="saveExcerptBtn" data-testid="save-excerpt">保存摘录</button>
+      </div>
+    </section>
+
+    <aside class="list-pane">
+      <h2>摘录列表</h2>
+      <div id="excerptList" data-testid="excerpt-list"></div>
+    </aside>
+  </main>
+
+  <footer class="status-line">
+    <span id="statusLine" data-testid="status-line">就绪</span>
+  </footer>
+
+  <div id="confirmOverlay" class="confirm-overlay" hidden data-testid="confirm-overlay">
+    <div class="confirm-dialog" role="dialog" aria-modal="true">
+      <div id="confirmMessage"></div>
+      <div class="confirm-actions">
+        <button type="button" id="confirmCancelBtn" data-testid="confirm-cancel">取消</button>
+        <button type="button" id="confirmDeleteBtn" class="danger"
+                data-testid="confirm-delete">确认删除</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/app/anchor-core.js"></script>
+  <script src="/app/anchor-dom.js"></script>
+  <script src="/app/app.js"></script>
+</body>
+</html>

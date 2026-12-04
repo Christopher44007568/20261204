@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>产品手册</title>
+  <script>
+    // 页面自带脚本：标注器在沙箱 iframe 中加载本页，导出内容不得携带此脚本。
+    window.__pageScriptRan = (window.__pageScriptRan || 0) + 1;
+  </script>
+  <style>
+    body { font-family: serif; max-width: 720px; margin: 2rem auto; line-height: 1.8; }
+    .note { color: #555; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <p class="note">来源路径 /sources/handbook/alpha/index.html · 版本 v1</p>
+    <h1>产品手册</h1>
+  </header>
+
+  <section id="overview">
+    <h2>第一章 概览</h2>
+    <p id="lead">本系统采用模块化设计，每个模块只负责单一职责，模块之间通过稳定的接口通信。清晰的边界让团队可以独立演进而不互相阻塞。</p>
+    <p>安装过程分为环境检查、依赖获取和配置初始化三个步骤，建议在隔离的测试环境中先完整演练一次。</p>
+  </section>
+
+  <section id="security">
+    <h2>第二章 安全约定</h2>
+    <p>所有外部输入都必须经过校验与转义后才能进入持久层，未经处理的字符串不得直接拼接到可执行上下文中。</p>
+    <p>导出功能只允许输出纯文本与结构化数据，禁止把来源页面中的脚本一并打包。</p>
+  </section>
+
+  <section id="operations">
+    <h2>第三章 日常运维</h2>
+    <p>备份任务每日凌晨执行，保留最近三十天的快照；恢复演练每季度至少进行一次，并记录耗时与结果。</p>
+  </section>
+</body>
+</html>
