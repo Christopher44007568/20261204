@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>发布回滚预案</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>发布回滚预案表单</h1>
+
+    <section class="card">
+      <label>版本类型
+        <select id="releaseType">
+          <option value="standard">标准发布</option>
+          <option value="hotfix">热修发布</option>
+          <option value="major">重大版本</option>
+        </select>
+      </label>
+      <label>发布版本 <input id="version" value="1.2.0"></label>
+      <label>数据兼容 <input id="dataCompatibility" placeholder="如：向后兼容 v1 数据"></label>
+      <label>执行角色 <input id="roles" placeholder="逗号分隔，如：发布负责人,值班运维"></label>
+      <label>沟通清单 <input id="communicationList" placeholder="逗号分隔，如：#release-channel"></label>
+    </section>
+
+    <section class="card">
+      <h2>触发条件</h2>
+      <div id="triggerConditions"></div>
+      <button type="button" id="addTrigger">+ 添加触发条件</button>
+    </section>
+
+    <section class="card">
+      <h2>验证步骤</h2>
+      <div id="verificationSteps"></div>
+      <button type="button" id="addVerify">+ 添加验证步骤</button>
+    </section>
+
+    <section class="card">
+      <h2>回滚步骤</h2>
+      <div id="steps"></div>
+    </section>
+
+    <section class="card actions">
+      <button id="save">提交预案</button>
+      <button id="run">执行回滚（本地测试）</button>
+      <input id="failAt" placeholder="模拟失败步骤 ID（可空）">
+      <input id="filters" placeholder="筛选条件（记入日志）">
+      <button id="sample">获取空结果样例</button>
+    </section>
+
+    <section class="card">
+      <h2>一致性检查</h2>
+      <ul id="issues"></ul>
+    </section>
+
+    <section class="card">
+      <h2>操作日志</h2>
+      <pre id="logs"></pre>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
