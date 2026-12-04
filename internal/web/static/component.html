@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>嵌入组件</title>
+  <style>
+    body { font: 13px/1.5 system-ui, sans-serif; margin: 14px; color: #1f2733; }
+    h2 { font-size: 14px; margin: 0 0 8px; }
+    .tok { color: #6b7686; word-break: break-all; margin-bottom: 10px; }
+    button { border: 1px solid #2f6fed; background: #2f6fed; color: #fff;
+      border-radius: 7px; padding: 6px 10px; margin: 0 6px 8px 0; cursor: pointer; font: inherit; }
+    #log { border-top: 1px solid #d9dee7; padding-top: 8px; white-space: pre-wrap; font-size: 12px; }
+    .ok { color: #1f9d61; } .bad { color: #d64545; }
+  </style>
+</head>
+<body>
+  <h2>沙箱内嵌入组件</h2>
+  <div class="tok" id="token">等待宿主下发令牌…</div>
+  <div>
+    <button data-cap="file:pick" data-reason="选择导入文件">申请文件选择</button>
+    <button data-cap="download" data-reason="导出报告">申请下载</button>
+    <button data-cap="toast" data-reason="展示完成提示">申请状态提示</button>
+  </div>
+  <div id="log"></div>
+  <script src="/component.js"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>嵌入组件权限中介 · 宿主</title>
+  <link rel="stylesheet" href="/host.css">
+</head>
+<body>
+  <header>
+    <h1>嵌入组件权限中介</h1>
+    <p class="sub">宿主为每个组件实例签发短期能力令牌，组件通过受控 postMessage 申请权限。</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>1 · 沙箱与令牌</h2>
+      <div class="row">
+        <button id="btn-open">打开沙箱</button>
+        <button id="btn-rebuild" disabled>重建组件（新身份）</button>
+        <button id="btn-close" class="danger" disabled>关闭沙箱</button>
+      </div>
+      <dl class="meta">
+        <dt>沙箱</dt><dd id="m-sandbox">—</dd>
+        <dt>实例</dt><dd id="m-instance">—</dd>
+        <dt>令牌</dt><dd id="m-token">—</dd>
+        <dt>有效期至</dt><dd id="m-expiry">—</dd>
+        <dt>已授权能力</dt><dd id="m-grants">—</dd>
+      </dl>
+      <iframe id="frame" title="嵌入组件"></iframe>
+    </section>
+
+    <section class="card">
+      <h2>2 · 权限审批</h2>
+      <div id="approval" class="approval empty">暂无待审批申请</div>
+    </section>
+
+    <section class="card">
+      <h2>3 · 申请历史（含过期 / 失效）</h2>
+      <table>
+        <thead><tr><th>ID</th><th>能力</th><th>状态</th><th>资源</th><th>说明</th></tr></thead>
+        <tbody id="history"></tbody>
+      </table>
+    </section>
+
+    <section class="card wide">
+      <h2>4 · 嵌入组环节（双视图同步）</h2>
+      <div class="row">
+        <button id="btn-run">开始新一轮（独立身份）</button>
+        <button id="btn-state">更新共享状态</button>
+        <button id="btn-candidate">生成出错候选（保留请求身份）</button>
+        <button id="btn-draft">创建归属草稿</button>
+        <button id="btn-continue-owner">归属方继续草稿</button>
+        <button id="btn-continue-other" class="danger">非归属方尝试继续</button>
+      </div>
+      <div class="views">
+        <div class="view"><h3>视图 A <span id="ver-a" class="ver"></span></h3><pre id="view-a"></pre></div>
+        <div class="view"><h3>视图 B <span id="ver-b" class="ver"></span></h3><pre id="view-b"></pre></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/host.js"></script>
+  <script src="/embedgroup-ui.js"></script>
+</body>
+</html>
