@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>外部资源阻断预览器</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <aside>
+    <h1>外部资源阻断预览器</h1>
+    <p class="sub">默认阻断远程图片、字体和背景资源，仅展示占位与来源域名。</p>
+
+    <h2>切换文档</h2>
+    <select id="doc-select"></select>
+
+    <h2>按域名 + 类型放行</h2>
+    <div id="rule-list"></div>
+
+    <div class="version-panel">
+      <h2>后台新版本与回滚</h2>
+      <input id="record-key" placeholder="记录 key" value="doc-content">
+      <input id="record-value" placeholder="记录值" value="v1">
+      <button id="btn-save" class="primary">保存新版本</button>
+      <button id="btn-checkpoint">创建检查点</button>
+      <button id="btn-rollback" class="danger">回滚到最近检查点</button>
+      <div class="record-list" id="record-output"></div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="status-line" id="status-line"></div>
+    <div id="doc-frame" class="doc-frame"></div>
+  </main>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "external-resource-guard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "内容预览器：默认阻断远程图片、字体与背景资源，按域名+资源类型独立放行",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "start": "go run ./go-service/cmd/server"
+  }
+}
