@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%87%84%3C/text%3E%3C/svg%3E" />
+    <title>iframe 插件消息协议测试台</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">⇄</span>
+        <div>
+          <h1>iframe 插件消息协议测试台</h1>
+          <p>Schema 定义 · 本地模拟消息 · 超时 / 乱序 / 重复裁决 · 协议兼容性</p>
+        </div>
+      </div>
+      <div class="topbar-status">
+        <span class="local-badge" title="所有测试消息只在浏览器与沙箱 iframe 之间通过 postMessage 流转，不发起外部网络请求">
+          <span class="dot dot-green"></span> 本地模拟环境 · 消息不出本机
+        </span>
+        <span id="serviceStatus" class="service-pill service-unknown">Go 数据服务连接中…</span>
+      </div>
+    </header>
+
+    <div class="shell">
+      <nav class="sidenav" aria-label="测试台视图">
+        <button class="nav-item active" data-view="bench"><span class="nav-idx">1</span> 协议测试台</button>
+        <button class="nav-item" data-view="schema"><span class="nav-idx">2</span> 请求 / 响应 Schema</button>
+        <button class="nav-item" data-view="samples"><span class="nav-idx">3</span> 样例与兼容性</button>
+        <button class="nav-item" data-view="timeouts"><span class="nav-idx">4</span> 超时记录</button>
+        <button class="nav-item" data-view="results"><span class="nav-idx">5</span> 测试结论与过滤</button>
+        <div class="nav-note">
+          <strong>职责边界</strong>
+          Go 仅提供协议样例与超时记录；身份隔离、权限与重复判定均在前端 Guard 完成。
+        </div>
+      </nav>
+
+      <main class="content">
+        <!-- ============ 测试台 ============ -->
+        <section class="view active" id="view-bench" data-view="bench">
+          <div class="grid grid-bench">
+            <div class="panel">
+              <div class="panel-head">
+                <h2>发送本地模拟请求</h2>
+                <span class="panel-tag">host → sandboxed iframe</span>
+              </div>
+              <div class="form-row">
+                <label>消息类型
+                  <select id="sendType"></select>
+                </label>
+                <label>当前角色（前端权限）
+                  <select id="roleSelect">
+                    <option value="viewer">访客 viewer</option>
+                    <option value="operator" selected>操作员 operator</option>
+                    <option value="admin">管理员 admin</option>
+                  </select>
+                </label>
+                <label>超时(ms)
+                  <input id="timeoutMs" type="number" min="100" step="100" value="1500" />
+                </label>
+              </div>
+              <label class="full-label">请求 payload（JSON，按当前请求 Schema 校验）
+                <textarea id="payloadInput" class="code-input" rows="4"></textarea>
+              </label>
+              <div class="btn-row">
+                <button id="btnSend" class="btn btn-primary">发送本地模拟请求</button>
+                <button id="btnFillPayload" class="btn">填入类型示例</button>
+                <button id="btnSaveSample" class="btn">存为旧样例</button>
+                <button id="btnResetPeer" class="btn btn-ghost">重置插件计数</button>
+              </div>
+              <p id="permissionHint" class="hint"></p>
+
+              <div class="scenario-block">
+                <div class="panel-subhead">场景演练（脚本化注入，全部走本地 iframe 通道）</div>
+                <div class="scenario-grid" id="scenarioButtons"></div>
+                <div class="btn-row">
+                  <button id="btnRunAll" class="btn btn-accent">一键运行全部场景</button>
+                  <span id="scenarioStatus" class="scenario-status">就绪</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <h2>沙箱插件 iframe</h2>
+                <span class="panel-tag">sandbox="allow-scripts"</span>
+              </div>
+              <iframe id="benchFrame" class="bench-frame" src="/plugin/bench-plugin.html"
+                      sandbox="allow-scripts" title="沙箱模拟插件 bench-plugin"></iframe>
+              <div id="iframeStats" class="iframe-stats">等待 iframe 就绪…</div>
+            </div>
+
+            <div class="panel panel-wide">
+              <div class="panel-head">
+                <h2>待处理请求（按请求身份隔离）</h2>
+                <span class="panel-tag" id="pendingCountTag">0 个活动请求</span>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>requestId</th><th>类型</th><th>身份链</th><th>剩余时间</th><th>状态</th><th>操作</th></tr>
+                  </thead>
+                  <tbody id="pendingBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel panel-wide">
+              <div class="panel-head">
+                <h2>插件动作执行记录（幂等证据）</h2>
+                <button id="btnClearActions" class="btn btn-ghost btn-sm">清空</button>
+              </div>
+              <ul id="actionFeed" class="action-feed">
+                <li class="empty">尚无已执行动作；被接受的响应才会触发动作。</li>
+              </ul>
+            </div>
+
+            <div class="panel panel-wide">
+              <div class="panel-head">
+                <h2>协议消息流与裁决日志</h2>
+                <button id="btnClearStream" class="btn btn-ghost btn-sm">清空日志</button>
+              </div>
+              <div id="messageStream" class="message-stream" aria-live="polite"></div>
+            </div>
+          </div>
+        </section>
+        <!-- ============ Schema 定义 ============ -->
+        <section class="view" id="view-schema" data-view="schema">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>定义请求与响应 Schema</h2>
+              <span class="panel-tag">JSON Schema 子集 · 前端校验</span>
+            </div>
+            <p class="hint">
+              编辑 payload 的 JSON Schema（支持 type / required / properties / enum / additionalProperties 等）。
+              点击「应用 Schema」后协议版本推进，<strong>所有旧样例自动进入兼容性检查</strong>；
+              校验与裁决只在浏览器内完成。
+            </p>
+            <div class="schema-grid">
+              <label class="full-label">请求 Schema（request payload）
+                <textarea id="requestSchemaText" class="code-input schema-editor" spellcheck="false"></textarea>
+              </label>
+              <label class="full-label">响应 Schema（response payload）
+                <textarea id="responseSchemaText" class="code-input schema-editor" spellcheck="false"></textarea>
+              </label>
+            </div>
+            <div class="btn-row">
+              <button id="btnApplySchema" class="btn btn-primary">应用 Schema 并检查旧样例</button>
+              <button id="btnLoadDefaultSchema" class="btn">恢复默认 v1.0</button>
+              <button id="btnLoadStrictV2" class="btn btn-warn">载入协议升级 v2（严格响应）</button>
+            </div>
+            <p id="schemaStatus" class="schema-status"></p>
+            <div class="panel-subhead">协议版本历史</div>
+            <ul id="schemaHistory" class="history-list"></ul>
+          </div>
+        </section>
+
+        <!-- ============ 样例与兼容性 ============ -->
+        <section class="view" id="view-samples" data-view="samples">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>旧测试样例兼容性检查</h2>
+              <div class="btn-row tight">
+                <span id="compatSummary" class="compat-summary"></span>
+                <button id="btnRecheckCompat" class="btn btn-sm">重新检查</button>
+              </div>
+            </div>
+            <p class="hint">
+              Schema 每次变化后，Go 提供的协议消息样例与本浏览器保存的旧样例都会按当前 Schema 重新校验，
+              显示「兼容 / 不兼容」与字段级原因。
+            </p>
+            <div class="table-wrap">
+              <table class="data-table compat-table">
+                <thead>
+                  <tr><th>样例</th><th>方向/类型</th><th>捕获版本</th><th>兼容性结果</th><th>原因</th><th>操作</th></tr>
+                </thead>
+                <tbody id="compatBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Go 服务提供的协议消息样例</h2>
+              <span class="panel-tag" id="samplesSourceTag">GET /api/protocol/samples</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>ID</th><th>名称</th><th>方向</th><th>类型</th><th>版本</th><th>Payload 预览</th></tr>
+                </thead>
+                <tbody id="samplesBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+        <!-- ============ 超时记录 ============ -->
+        <section class="view" id="view-timeouts" data-view="timeouts">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Go 提供的历史超时记录</h2>
+              <span class="panel-tag">GET /api/protocol/timeout-records（只读）</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>记录 ID</th><th>请求身份</th><th>消息类型</th><th>发送时间(UTC)</th><th>超时阈值</th><th>说明</th></tr>
+                </thead>
+                <tbody id="goTimeoutBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h2>本次测试实时超时记录</h2>
+              <button id="btnClearLiveTimeouts" class="btn btn-ghost btn-sm">清空</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>时间</th><th>请求身份</th><th>消息类型</th><th>超时阈值</th><th>后续处置</th></tr>
+                </thead>
+                <tbody id="liveTimeoutBody">
+                  <tr><td colspan="5" class="empty-cell">暂无实时超时；运行「超时与重发」场景或发送 hang 类请求后出现。</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 测试结论与过滤 ============ -->
+        <section class="view" id="view-results" data-view="results">
+          <div class="conclusion-hero" id="conclusionHero" aria-live="polite"></div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>插件消息协议测试结果</h2>
+              <span class="panel-tag">过滤只影响下方历史列表；当前结论始终以最近确认者为准</span>
+            </div>
+            <div class="filter-bar">
+              <label>结论过滤
+                <select id="filterVerdict">
+                  <option value="all">全部结论</option>
+                  <option value="pass">仅通过</option>
+                  <option value="fail">仅未通过</option>
+                </select>
+              </label>
+              <label>操作 / 场景
+                <select id="filterScenario"><option value="all">全部操作</option></select>
+              </label>
+              <label class="filter-keyword">关键词
+                <input id="filterKeyword" type="search" placeholder="requestId / 结论 / 原因" />
+              </label>
+              <button id="btnResetFilters" class="btn btn-primary">重置过滤 · 恢复完整视图</button>
+            </div>
+            <p id="filterStateText" class="filter-state"></p>
+            <div id="runsList" class="runs-list"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div id="toast" class="toast" role="status"></div>
+    <script type="module" src="/js/app/app.mjs"></script>
+  </body>
+</html>

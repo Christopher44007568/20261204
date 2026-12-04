@@ -1,0 +1,10 @@
+{
+  "name": "ipb-bench",
+  "version": "1.0.0",
+  "private": true,
+  "description": "iframe 插件消息协议测试台（Go 只读样例服务 + 前端协议裁决）",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "e2e": "node tests/e2e-scenarios.cjs"
+  }
+}

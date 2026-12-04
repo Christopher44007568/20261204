@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%A9%3C/text%3E%3C/svg%3E" />
+    <title>bench-plugin · 沙箱模拟插件</title>
+    <style>
+      :root { color-scheme: light; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+        background: linear-gradient(160deg, #0f172a, #1e293b); color: #e2e8f0;
+        padding: 14px; min-height: 100vh;
+      }
+      .peer-card { border: 1px solid #334155; border-radius: 12px; padding: 14px; background: rgba(15,23,42,.7); }
+      .peer-title { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
+      .dot { width: 9px; height: 9px; border-radius: 50%; background: #34d399; box-shadow: 0 0 8px #34d399; }
+      .peer-meta { margin-top: 10px; font-size: 12px; line-height: 1.7; color: #94a3b8; }
+      #peer-status { margin-top: 10px; font-size: 12px; color: #7dd3fc; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .tag { display: inline-block; margin-top: 8px; padding: 2px 8px; border-radius: 999px; font-size: 11px;
+             border: 1px solid #475569; color: #cbd5e1; }
+      code { color: #f0abfc; }
+    </style>
+  </head>
+  <body>
+    <div class="peer-card">
+      <div class="peer-title"><span class="dot"></span> bench-plugin（本地模拟插件）</div>
+      <div class="peer-meta">
+        运行在 <code>&lt;iframe sandbox="allow-scripts"&gt;</code> 中，无 same-origin 权限，
+        仅通过 <code>postMessage</code> 与父页面通信；不发起任何网络请求。
+      </div>
+      <span class="tag">opaque origin</span>
+      <span class="tag">postMessage only</span>
+      <div id="peer-status">插件启动中…</div>
+    </div>
+    <script type="module" src="../js/plugin-peer.mjs"></script>
+  </body>
+</html>
